@@ -1,12 +1,97 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
 generator client {
-  provider = "prisma-client"
-  output   = "../src/generated/prisma"
+  provider        = "prisma-client-js"
+  previewFeatures = ["driverAdapters"]
 }
 
 datasource db {
   provider = "sqlite"
   url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  weights      String     @default("{}")
+  createdAt    DateTime   @default(now())
+  items        Item[]
+  categories   Category[]
+  tags         Tag[]
+}
+
+model Item {
+  id               String      @id @default(cuid())
+  userId           String
+  user             User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  title            String
+  description      String?
+  kind             String      @default("idea")    // idea | project
+  status           String      @default("idea")    // idea | pending | active | paused | completed
+
+  // Variables del algoritmo (escala 1-5)
+  importance       Int         @default(3)
+  interest         Int         @default(3)
+  difficulty       Int         @default(3)
+  value            Int         @default(3)
+  urgency          Int         @default(1)
+  estimatedMinutes Int?
+  maxMinutes       Int?        // máximo que estoy dispuesto a invertir
+
+  progress         Int         @default(0)         // 0-100
+  dueDate          DateTime?
+  position         Int         @default(0)         // orden manual (drag)
+
+  categoryId       String?
+  category         Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  tags             Tag[]
+  subtasks         Subtask[]
+  events           ItemEvent[]
+
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  completedAt      DateTime?
+
+  @@index([userId, status])
+}
+
+model Subtask {
+  id       String  @id @default(cuid())
+  itemId   String
+  item     Item    @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  title    String
+  done     Boolean @default(false)
+  position Int     @default(0)
+}
+
+model Category {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  color  String @default("#888888")
+  items  Item[]
+
+  @@unique([userId, name])
+}
+
+model Tag {
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name   String
+  items  Item[]
+
+  @@unique([userId, name])
+}
+
+model ItemEvent {
+  id        String   @id @default(cuid())
+  itemId    String
+  item      Item     @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  type      String   // created | updated | status_changed | completed ...
+  payload   String?  // JSON serializado con el diff
+  createdAt DateTime @default(now())
+
+  @@index([itemId, createdAt])
 }
