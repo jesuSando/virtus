@@ -13,20 +13,77 @@ import {
 } from "@dnd-kit/core";
 import { SortableContext, arrayMove, useSortable } from "@dnd-kit/sortable";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { fitsAvailable } from "@/lib/scoring/score";
 import type { ItemView } from "@/lib/items/types";
 import { BentoCard, TIER_CLASS } from "./bento-card";
 import { ItemDialog } from "./item-dialog";
 
-// Sin desplazamiento en vivo: con tarjetas de tamaños distintos se descuadra.
 const noStrategy = () => null;
 
 export function BentoBoard({ items }: { items: ItemView[] }) {
-    // Si cambia el ranking del servidor, se remonta y vuelve al orden por puntuación.
-    return <Board key={items.map((i) => i.id).join(",")} items={items} />;
+    const [minutes, setMinutes] = useState("");
+    const [onlyFit, setOnlyFit] = useState(false);
+
+    const n = Number(minutes);
+    const available = Number.isFinite(n) && n > 0 ? n : null;
+
+    // items llega ordenado por puntuación: el primero que cabe (y no está pausado) es la sugerencia
+    const suggestedId = available
+        ? (items.find((i) => i.status !== "paused" && fitsAvailable(i, available))?.id ?? null)
+        : null;
+
+    return (
+        <div className="space-y-3">
+            <div className="flex flex-wrap items-center gap-3 text-sm">
+                <label htmlFor="minutes" className="text-muted-foreground">Tengo</label>
+                <Input
+                    id="minutes"
+                    type="number"
+                    min={1}
+                    placeholder="min"
+                    value={minutes}
+                    onChange={(e) => setMinutes(e.target.value)}
+                    className="w-24"
+                />
+                <label className="flex items-center gap-1.5 text-muted-foreground">
+                    <input
+                        type="checkbox"
+                        checked={onlyFit}
+                        disabled={!available}
+                        onChange={(e) => setOnlyFit(e.target.checked)}
+                        className="size-4"
+                    />
+                    Ocultar lo que no cabe
+                </label>
+                {minutes && (
+                    <Button size="sm" variant="ghost" onClick={() => setMinutes("")}>Limpiar</Button>
+                )}
+            </div>
+
+            <Board
+                key={items.map((i) => i.id).join(",")}
+                items={items}
+                available={available}
+                onlyFit={onlyFit}
+                suggestedId={suggestedId}
+            />
+        </div>
+    );
 }
 
-function Board({ items }: { items: ItemView[] }) {
+function Board({
+    items,
+    available,
+    onlyFit,
+    suggestedId,
+}: {
+    items: ItemView[];
+    available: number | null;
+    onlyFit: boolean;
+    suggestedId: string | null;
+}) {
     const [order, setOrder] = useState(() => items.map((i) => i.id));
     const [activeId, setActiveId] = useState<string | null>(null);
     const [openId, setOpenId] = useState<string | null>(null);
@@ -34,6 +91,9 @@ function Board({ items }: { items: ItemView[] }) {
     const byId = useMemo(() => new Map(items.map((i) => [i.id, i])), [items]);
     const ordered = order.map((id) => byId.get(id)).filter((i): i is ItemView => !!i);
     const isManual = order.some((id, idx) => id !== items[idx]?.id);
+
+    const visible =
+        available && onlyFit ? ordered.filter((i) => fitsAvailable(i, available)) : ordered;
 
     const sensors = useSensors(
         useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -53,13 +113,22 @@ function Board({ items }: { items: ItemView[] }) {
     return (
         <div className="space-y-3">
             <div className="flex min-h-8 items-center justify-between text-sm text-muted-foreground">
-                <span>{items.length} en el tablero</span>
+                <span>
+                    {visible.length} en el tablero
+                    {available && onlyFit && ` · caben en ${available} min`}
+                </span>
                 {isManual && (
                     <Button size="sm" variant="ghost" onClick={() => setOrder(items.map((i) => i.id))}>
                         Reordenar por prioridad
                     </Button>
                 )}
             </div>
+
+            {visible.length === 0 && (
+                <p className="text-muted-foreground">
+                    Nada cabe en {available} minutos. Prueba con más tiempo o desmarca el filtro.
+                </p>
+            )}
 
             <DndContext
                 sensors={sensors}
@@ -68,10 +137,16 @@ function Board({ items }: { items: ItemView[] }) {
                 onDragEnd={onDragEnd}
                 onDragCancel={() => setActiveId(null)}
             >
-                <SortableContext items={order} strategy={noStrategy}>
+                <SortableContext items={visible.map((i) => i.id)} strategy={noStrategy}>
                     <div className="grid auto-rows-[9rem] grid-flow-dense grid-cols-2 gap-3 lg:grid-cols-4">
-                        {ordered.map((item) => (
-                            <SortableCard key={item.id} item={item} onOpen={() => setOpenId(item.id)} />
+                        {visible.map((item) => (
+                            <SortableCard
+                                key={item.id}
+                                item={item}
+                                dimmed={!!available && !fitsAvailable(item, available)}
+                                suggested={item.id === suggestedId}
+                                onOpen={() => setOpenId(item.id)}
+                            />
                         ))}
                     </div>
                 </SortableContext>
@@ -84,7 +159,17 @@ function Board({ items }: { items: ItemView[] }) {
     );
 }
 
-function SortableCard({ item, onOpen }: { item: ItemView; onOpen: () => void }) {
+function SortableCard({
+    item,
+    dimmed,
+    suggested,
+    onOpen,
+}: {
+    item: ItemView;
+    dimmed: boolean;
+    suggested: boolean;
+    onOpen: () => void;
+}) {
     const { setNodeRef, attributes, listeners, isDragging, isOver } = useSortable({ id: item.id });
 
     return (
@@ -96,11 +181,12 @@ function SortableCard({ item, onOpen }: { item: ItemView; onOpen: () => void }) 
             className={cn(
                 "rounded-xl outline-none",
                 TIER_CLASS[item.tier],
+                dimmed && "opacity-40",
                 isDragging && "opacity-30",
                 isOver && !isDragging && "ring-2 ring-primary",
             )}
         >
-            <BentoCard item={item} />
+            <BentoCard item={item} suggested={suggested} />
         </div>
     );
 }

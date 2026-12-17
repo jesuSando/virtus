@@ -9,7 +9,15 @@ export const TIER_CLASS: Record<Tier, string> = {
     normal: "",
 };
 
-export function BentoCard({ item, overlay = false }: { item: ItemView; overlay?: boolean }) {
+export function BentoCard({
+    item,
+    overlay = false,
+    suggested = false,
+}: {
+    item: ItemView;
+    overlay?: boolean;
+    suggested?: boolean;
+}) {
     const { tier } = item;
     const showProgress = item.kind === "project" || item.subtasks.length > 0;
 
@@ -58,6 +66,7 @@ export function BentoCard({ item, overlay = false }: { item: ItemView; overlay?:
 
             <div className="mt-auto space-y-2">
                 <div className="flex flex-wrap gap-1">
+                    {suggested && <Badge>★ Sugerido ahora</Badge>}
                     <Badge variant="outline">{STATUS_LABELS[item.status] ?? item.status}</Badge>
                     {item.kind === "project" && <Badge>Proyecto</Badge>}
                     {item.overBudget && (

@@ -64,7 +64,10 @@ export function timeFlags(item: ScorableItem) {
 }
 
 /** Para "tengo X minutos": si no hay estimación, se asume que puede caber. */
-export function fitsAvailable(item: ScorableItem, availableMinutes: number): boolean {
+export function fitsAvailable(
+    item: Pick<ScorableItem, "estimatedMinutes">,
+    availableMinutes: number,
+): boolean {
     return item.estimatedMinutes == null || item.estimatedMinutes <= availableMinutes;
 }
 
