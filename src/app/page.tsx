@@ -6,7 +6,7 @@ import { ItemList } from "@/components/item-list";
 
 export default function Home() {
   return (
-    <main className="mx-auto max-w-3xl space-y-6 p-6">
+    <main className="mx-auto max-w-6xl space-y-6 p-6">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">virtus</h1>
         <form

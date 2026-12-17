@@ -4,23 +4,24 @@ import { useTransition } from "react";
 import { convertToProject, deleteItem, updateItem } from "@/app/actions/items";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { STATUS_LABELS, type ItemView } from "@/lib/items/types";
 
-export type ItemView = {
-    id: string;
-    title: string;
-    kind: string;
-    status: string;
-    score: number;
-    overBudget: boolean;
-};
+// export type ItemView = {
+//     id: string;
+//     title: string;
+//     kind: string;
+//     status: string;
+//     score: number;
+//     overBudget: boolean;
+// };
 
-const STATUS_LABELS: Record<string, string> = {
-    idea: "Idea",
-    pending: "Pendiente",
-    active: "Activo",
-    paused: "Pausado",
-    completed: "Completado",
-};
+// const STATUS_LABELS: Record<string, string> = {
+//     idea: "Idea",
+//     pending: "Pendiente",
+//     active: "Activo",
+//     paused: "Pausado",
+//     completed: "Completado",
+// };
 
 export function ItemRow({ item }: { item: ItemView }) {
     const [pending, start] = useTransition();
