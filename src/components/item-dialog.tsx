@@ -20,7 +20,7 @@ import {
     DialogHeader,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { STATUS_LABELS, type ItemView } from "@/lib/items/types";
+import { STATUS_LABELS, type CategoryView, type ItemView } from "@/lib/items/types";
 
 const SCALES = [
     { name: "importance", label: "Importancia" },
@@ -32,7 +32,15 @@ const SCALES = [
 
 const selectClass = "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-export function ItemDialog({ item, onClose }: { item: ItemView | null; onClose: () => void }) {
+export function ItemDialog({
+    item,
+    categories,
+    onClose,
+}: {
+    item: ItemView | null;
+    categories: CategoryView[];
+    onClose: () => void;
+}) {
     return (
         <Dialog open={!!item} onOpenChange={(open) => !open && onClose()}>
             <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
@@ -40,13 +48,21 @@ export function ItemDialog({ item, onClose }: { item: ItemView | null; onClose: 
                     <DialogTitle>{item?.title ?? "Detalle"}</DialogTitle>
                     <DialogDescription className="sr-only">Editar detalle y subtareas</DialogDescription>
                 </DialogHeader>
-                {item && <ItemForm key={item.id} item={item} onClose={onClose} />}
+                {item && <ItemForm key={item.id} item={item} categories={categories} onClose={onClose} />}
             </DialogContent>
         </Dialog>
     );
 }
 
-function ItemForm({ item, onClose }: { item: ItemView; onClose: () => void }) {
+function ItemForm({
+    item,
+    categories,
+    onClose,
+}: {
+    item: ItemView;
+    categories: CategoryView[];
+    onClose: () => void;
+}) {
     const [error, setError] = useState<string | null>(null);
     const [confirmDelete, setConfirmDelete] = useState(false);
     const [newSub, setNewSub] = useState("");
@@ -87,6 +103,31 @@ function ItemForm({ item, onClose }: { item: ItemView; onClose: () => void }) {
                 <div className="space-y-1">
                     <Label htmlFor="description">Descripción</Label>
                     <Textarea id="description" name="description" defaultValue={item.description ?? ""} />
+                </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="space-y-1">
+                        <Label htmlFor="categoryId">Categoría</Label>
+                        <select
+                            id="categoryId"
+                            name="categoryId"
+                            defaultValue={item.category?.id ?? ""}
+                            className={selectClass}
+                        >
+                            <option value="">Sin categoría</option>
+                            {categories.map((c) => (
+                                <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                        </select>
+                    </div>
+                    <div className="space-y-1">
+                        <Label htmlFor="tags">Etiquetas</Label>
+                        <Input
+                            id="tags"
+                            name="tags"
+                            defaultValue={item.tags.join(", ")}
+                            placeholder="separadas por coma"
+                        />
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">

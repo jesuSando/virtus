@@ -1,5 +1,5 @@
 import { connection } from "next/server";
-import { getRankedItems } from "@/lib/items/queries";
+import { getCategories, getRankedItems } from "@/lib/items/queries";
 import { assignTiers } from "@/lib/scoring/score";
 import type { ItemView } from "@/lib/items/types";
 import { BentoBoard } from "./bento-board";
@@ -9,7 +9,7 @@ type Ranked = Awaited<ReturnType<typeof getRankedItems>>[number];
 
 export async function ItemList() {
     await connection();
-    const ranked = await getRankedItems();
+    const [ranked, categories] = await Promise.all([getRankedItems(), getCategories()]);
 
     const open = ranked.filter((i) => i.status !== "completed");
     const done = ranked
@@ -37,6 +37,10 @@ export async function ItemList() {
         dueDate: i.dueDate ? i.dueDate.toISOString().slice(0, 10) : null,
         progress: i.progress,
         subtasks: i.subtasks.map((s) => ({ id: s.id, title: s.title, done: s.done })),
+        category: i.category
+            ? { id: i.category.id, name: i.category.name, color: i.category.color }
+            : null,
+        tags: i.tags.map((t) => t.name).sort(),
     });
 
     return (
@@ -46,7 +50,7 @@ export async function ItemList() {
                     Aún no hay nada en el tablero. Cuando quieras, anota una idea.
                 </p>
             ) : (
-                <BentoBoard items={open.map(toView)} />
+                <BentoBoard items={open.map(toView)} categories={categories} />
             )}
 
             {done.length > 0 && (

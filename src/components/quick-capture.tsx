@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import type { CategoryView } from "@/lib/items/types";
 
 const SCALES = [
     { name: "importance", label: "Importancia", def: 3 },
@@ -18,7 +19,7 @@ const SCALES = [
 const selectClass =
     "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
 
-export function QuickCapture() {
+export function QuickCapture({ categories }: { categories: CategoryView[] }) {
     const [error, setError] = useState<string | null>(null);
     const [pending, start] = useTransition();
 
@@ -62,7 +63,19 @@ export function QuickCapture() {
                                 <option value="project">Proyecto</option>
                             </select>
                         </div>
-
+                        <div className="space-y-1">
+                            <Label htmlFor="categoryId">Categoría</Label>
+                            <select id="categoryId" name="categoryId" defaultValue="" className={selectClass}>
+                                <option value="">Sin categoría</option>
+                                {categories.map((c) => (
+                                    <option key={c.id} value={c.id}>{c.name}</option>
+                                ))}
+                            </select>
+                        </div>
+                        <div className="space-y-1">
+                            <Label htmlFor="tags">Etiquetas</Label>
+                            <Input id="tags" name="tags" placeholder="separadas por coma" />
+                        </div>
                         {SCALES.map((s) => (
                             <div key={s.name} className="space-y-1">
                                 <Label htmlFor={s.name}>{s.label} (1-5)</Label>

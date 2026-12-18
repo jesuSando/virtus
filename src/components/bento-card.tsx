@@ -65,9 +65,23 @@ export function BentoCard({
             )}
 
             <div className="mt-auto space-y-2">
+                {tier !== "normal" && item.tags.length > 0 && (
+                    <p className="truncate text-xs text-muted-foreground">
+                        {item.tags.map((t) => `#${t}`).join(" ")}
+                    </p>
+                )}
                 <div className="flex flex-wrap gap-1">
                     {suggested && <Badge>★ Sugerido ahora</Badge>}
                     <Badge variant="outline">{STATUS_LABELS[item.status] ?? item.status}</Badge>
+                    {item.category && (
+                        <Badge variant="outline" className="gap-1">
+                            <span
+                                className="size-2 rounded-full"
+                                style={{ backgroundColor: item.category.color }}
+                            />
+                            {item.category.name}
+                        </Badge>
+                    )}
                     {item.kind === "project" && <Badge>Proyecto</Badge>}
                     {item.overBudget && (
                         <Badge variant="outline" title="El tiempo estimado supera el máximo que quieres invertir">

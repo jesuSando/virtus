@@ -16,13 +16,17 @@ export async function createItem(input: unknown): Promise<Result> {
     const parsed = createItemSchema.safeParse(input);
     if (!parsed.success) return fail(firstError(parsed.error));
 
-    const { description, ...rest } = parsed.data;
+    const { description, tags, categoryId, ...rest } = parsed.data;
+    if (categoryId && !(await ownsCategory(userId, categoryId))) return fail("Categoría no válida");
+
     const item = await db.item.create({
         data: {
             ...rest,
             description: description || null,
+            categoryId: categoryId ?? null,
             status: rest.status ?? (rest.kind === "project" ? "pending" : undefined),
             userId,
+            tags: tags?.length ? { connectOrCreate: tagOps(userId, tags) } : undefined,
             events: { create: { type: "created" } },
         },
     });
@@ -36,18 +40,36 @@ export async function updateItem(id: string, input: unknown): Promise<Result> {
     const parsed = updateItemSchema.safeParse(input);
     if (!parsed.success) return fail(firstError(parsed.error));
 
-    const { description, ...rest } = parsed.data;
-    const data = {
-        ...rest,
-        ...(description !== undefined && { description: description || null }),
-        ...(rest.status && {
-            completedAt: rest.status === "completed" ? new Date() : null,
-            ...(rest.status === "completed" && { progress: 100 }),
-        }),
-    };
+    const existing = await db.item.findFirst({ where: { id, userId }, select: { id: true } });
+    if (!existing) return fail("No encontrado");
 
-    const res = await db.item.updateMany({ where: { id, userId }, data });
-    if (res.count === 0) return fail("No encontrado");
+    const { description, tags, categoryId, ...rest } = parsed.data;
+    if (categoryId && !(await ownsCategory(userId, categoryId))) return fail("Categoría no válida");
+
+    await db.item.update({
+        where: { id },
+        data: {
+            ...rest,
+            ...(description !== undefined && { description: description || null }),
+            ...(categoryId !== undefined && { categoryId }),
+            ...(rest.status && {
+                completedAt: rest.status === "completed" ? new Date() : null,
+                ...(rest.status === "completed" && { progress: 100 }),
+            }),
+            ...(tags !== undefined && { tags: { set: [] } }), // se vuelven a conectar abajo
+        },
+    });
+
+    if (tags?.length) {
+        await db.item.update({
+            where: { id },
+            data: { tags: { connectOrCreate: tagOps(userId, tags) } },
+        });
+    }
+    if (tags !== undefined) {
+        // limpia etiquetas que se quedaron sin ítems
+        await db.tag.deleteMany({ where: { userId, items: { none: {} } } });
+    }
 
     await db.itemEvent.create({
         data: {
@@ -83,7 +105,7 @@ export async function deleteItem(id: string): Promise<Result> {
     const userId = await requireUserId();
     const res = await db.item.deleteMany({ where: { id, userId } });
     if (res.count === 0) return fail("No encontrado");
-
+    await db.tag.deleteMany({ where: { userId, items: { none: {} } } });
     revalidatePath("/");
     return { ok: true };
 }
@@ -142,3 +164,13 @@ export async function deleteSubtask(subtaskId: string): Promise<Result> {
     revalidatePath("/");
     return { ok: true };
 }
+
+async function ownsCategory(userId: string, id: string) {
+    return !!(await db.category.findFirst({ where: { id, userId }, select: { id: true } }));
+}
+
+const tagOps = (userId: string, names: string[]) =>
+    names.map((name) => ({
+        where: { userId_name: { userId, name } },
+        create: { userId, name },
+    }));

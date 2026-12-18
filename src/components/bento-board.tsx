@@ -16,23 +16,45 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { fitsAvailable } from "@/lib/scoring/score";
-import type { ItemView } from "@/lib/items/types";
+import type { CategoryView, ItemView } from "@/lib/items/types";
 import { BentoCard, TIER_CLASS } from "./bento-card";
 import { ItemDialog } from "./item-dialog";
 
 const noStrategy = () => null;
+const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
 
-export function BentoBoard({ items }: { items: ItemView[] }) {
+export function BentoBoard({
+    items,
+    categories,
+}: {
+    items: ItemView[];
+    categories: CategoryView[];
+}) {
     const [minutes, setMinutes] = useState("");
     const [onlyFit, setOnlyFit] = useState(false);
+    const [categoryFilter, setCategoryFilter] = useState("");
+    const [tagFilter, setTagFilter] = useState("");
 
     const n = Number(minutes);
     const available = Number.isFinite(n) && n > 0 ? n : null;
 
+    const allTags = useMemo(() => [...new Set(items.flatMap((i) => i.tags))].sort(), [items]);
+
+    // Si el filtro apunta a algo que ya no existe (categoría borrada, etiqueta sin uso), se ignora
+    const activeCategory = categories.some((c) => c.id === categoryFilter) ? categoryFilter : "";
+    const activeTag = allTags.includes(tagFilter) ? tagFilter : "";
+
+    const matches = (i: ItemView) =>
+        (!activeCategory || i.category?.id === activeCategory) &&
+        (!activeTag || i.tags.includes(activeTag));
+
     // items llega ordenado por puntuación: el primero que cabe (y no está pausado) es la sugerencia
     const suggestedId = available
-        ? (items.find((i) => i.status !== "paused" && fitsAvailable(i, available))?.id ?? null)
+        ? (items.find((i) => i.status !== "paused" && matches(i) && fitsAvailable(i, available))?.id ??
+            null)
         : null;
+
+    const hasFilters = !!(minutes || activeCategory || activeTag);
 
     return (
         <div className="space-y-3">
@@ -57,16 +79,57 @@ export function BentoBoard({ items }: { items: ItemView[] }) {
                     />
                     Ocultar lo que no cabe
                 </label>
-                {minutes && (
-                    <Button size="sm" variant="ghost" onClick={() => setMinutes("")}>Limpiar</Button>
+
+                {categories.length > 0 && (
+                    <select
+                        value={activeCategory}
+                        onChange={(e) => setCategoryFilter(e.target.value)}
+                        className={selectClass}
+                        aria-label="Filtrar por categoría"
+                    >
+                        <option value="">Todas las categorías</option>
+                        {categories.map((c) => (
+                            <option key={c.id} value={c.id}>{c.name}</option>
+                        ))}
+                    </select>
+                )}
+
+                {allTags.length > 0 && (
+                    <select
+                        value={activeTag}
+                        onChange={(e) => setTagFilter(e.target.value)}
+                        className={selectClass}
+                        aria-label="Filtrar por etiqueta"
+                    >
+                        <option value="">Todas las etiquetas</option>
+                        {allTags.map((t) => (
+                            <option key={t} value={t}>#{t}</option>
+                        ))}
+                    </select>
+                )}
+
+                {hasFilters && (
+                    <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => {
+                            setMinutes("");
+                            setCategoryFilter("");
+                            setTagFilter("");
+                        }}
+                    >
+                        Limpiar
+                    </Button>
                 )}
             </div>
 
             <Board
                 key={items.map((i) => i.id).join(",")}
                 items={items}
+                categories={categories}
                 available={available}
                 onlyFit={onlyFit}
+                matches={matches}
                 suggestedId={suggestedId}
             />
         </div>
@@ -75,13 +138,17 @@ export function BentoBoard({ items }: { items: ItemView[] }) {
 
 function Board({
     items,
+    categories,
     available,
     onlyFit,
+    matches,
     suggestedId,
 }: {
     items: ItemView[];
+    categories: CategoryView[];
     available: number | null;
     onlyFit: boolean;
+    matches: (i: ItemView) => boolean;
     suggestedId: string | null;
 }) {
     const [order, setOrder] = useState(() => items.map((i) => i.id));
@@ -92,8 +159,9 @@ function Board({
     const ordered = order.map((id) => byId.get(id)).filter((i): i is ItemView => !!i);
     const isManual = order.some((id, idx) => id !== items[idx]?.id);
 
-    const visible =
-        available && onlyFit ? ordered.filter((i) => fitsAvailable(i, available)) : ordered;
+    const visible = ordered
+        .filter(matches)
+        .filter((i) => !(available && onlyFit) || fitsAvailable(i, available));
 
     const sensors = useSensors(
         useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
@@ -126,7 +194,7 @@ function Board({
 
             {visible.length === 0 && (
                 <p className="text-muted-foreground">
-                    Nada cabe en {available} minutos. Prueba con más tiempo o desmarca el filtro.
+                    Nada coincide con los filtros actuales. Prueba a limpiarlos.
                 </p>
             )}
 
@@ -154,7 +222,11 @@ function Board({
                 <DragOverlay>{activeItem ? <BentoCard item={activeItem} overlay /> : null}</DragOverlay>
             </DndContext>
 
-            <ItemDialog item={openId ? (byId.get(openId) ?? null) : null} onClose={() => setOpenId(null)} />
+            <ItemDialog
+                item={openId ? (byId.get(openId) ?? null) : null}
+                categories={categories}
+                onClose={() => setOpenId(null)}
+            />
         </div>
     );
 }

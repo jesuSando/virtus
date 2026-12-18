@@ -29,4 +29,8 @@ export type ItemView = {
     dueDate: string | null; // yyyy-mm-dd
     progress: number;
     subtasks: SubtaskView[];
+    category: CategoryView | null;
+    tags: string[];
 };
+
+export type CategoryView = { id: string; name: string; color: string };

@@ -11,6 +11,19 @@ const nullableInt = z.preprocess(
 );
 const nullableDate = z.preprocess(emptyToNull, z.coerce.date().nullable().optional());
 
+const tagsField = z
+    .preprocess(
+        (v) =>
+            typeof v === "string"
+                ? v.split(",").map((s) => s.trim()).filter(Boolean)
+                : v,
+        z
+            .array(z.string().trim().toLowerCase().min(1).max(30))
+            .max(10, "Máximo 10 etiquetas")
+            .transform((arr) => [...new Set(arr)]),
+    )
+    .optional();
+
 // Sin defaults aquí a propósito: los defaults viven en Prisma, así un update parcial
 // nunca pisa campos que no se enviaron.
 export const createItemSchema = z.object({
@@ -26,6 +39,8 @@ export const createItemSchema = z.object({
     estimatedMinutes: nullableInt,
     maxMinutes: nullableInt,
     dueDate: nullableDate,
+    categoryId: z.preprocess(emptyToNull, z.string().max(40).nullable().optional()),
+    tags: tagsField,
 });
 
 export const updateItemSchema = createItemSchema.partial();
