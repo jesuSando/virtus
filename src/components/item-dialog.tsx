@@ -21,6 +21,7 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 import { STATUS_LABELS, type CategoryView, type ItemView } from "@/lib/items/types";
+import { HistorySection } from "./history-section";
 
 const SCALES = [
     { name: "importance", label: "Importancia" },
@@ -208,7 +209,7 @@ function ItemForm({
                     <Button type="button" variant="outline" onClick={addSub}>Añadir</Button>
                 </div>
             </section>
-
+            <HistorySection itemId={item.id} />
             {error && <p className="text-sm text-destructive">{error}</p>}
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4">

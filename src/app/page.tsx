@@ -12,6 +12,12 @@ export default function Home() {
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">virtus</h1>
         <div className="flex items-center gap-3">
+          <Link href="/recover" className="text-sm text-muted-foreground hover:underline">
+            Olvidados
+          </Link>
+          <Link href="/stats" className="text-sm text-muted-foreground hover:underline">
+            Estadísticas
+          </Link>
           <Link href="/settings" className="text-sm text-muted-foreground hover:underline">
             Ajustes
           </Link>
@@ -24,6 +30,7 @@ export default function Home() {
             <Button variant="ghost" size="sm" type="submit">Salir</Button>
           </form>
         </div>
+
       </header>
 
       <Suspense fallback={<QuickCapture categories={[]} />}>
