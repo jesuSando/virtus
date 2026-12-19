@@ -5,6 +5,7 @@ import { saveWeights } from "@/app/actions/settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Slider } from "@/components/ui/slider";
 import { DEFAULT_WEIGHTS, type Weights } from "@/lib/scoring/weights";
 
 const FIELDS = [
@@ -37,7 +38,7 @@ export function WeightsForm({ initial }: { initial: Weights }) {
                             <Label htmlFor={f.key}>{f.label}</Label>
                             <span className="text-sm tabular-nums text-muted-foreground">{w[f.key]}</span>
                         </div>
-                        <input
+                        {/* <input
                             id={f.key}
                             type="range"
                             min={-10}
@@ -46,6 +47,14 @@ export function WeightsForm({ initial }: { initial: Weights }) {
                             value={w[f.key]}
                             onChange={(e) => setW({ ...w, [f.key]: Number(e.target.value) })}
                             className="w-full"
+                        /> */}
+                        <Slider
+                            id={f.key}
+                            value={w[f.key]}
+                            onValueChange={(v) => setW({ ...w, [f.key]: v })}
+                            min={-10}
+                            max={10}
+                            step={0.5}
                         />
                         <p className="text-xs text-muted-foreground">{f.hint}</p>
                     </div>
