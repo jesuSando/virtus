@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState, useTransition } from "react";
@@ -6,6 +7,24 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import {
+    Dialog,
+    DialogContent,
+    DialogHeader,
+    DialogDescription,
+    DialogTitle,
+    DialogTrigger,
+} from "@/components/ui/dialog";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
+import { DurationPicker } from "@/components/custom/duration-picker";
+import { DatePickerField } from "@/components/custom/date-picker-field";
 import type { CategoryView } from "@/lib/items/types";
 
 const SCALES = [
@@ -16,25 +35,37 @@ const SCALES = [
     { name: "urgency", label: "Urgencia", def: 1 },
 ];
 
-const selectClass =
-    "h-9 w-full rounded-md border border-input bg-background px-2 text-sm";
-
-export function QuickCapture({ categories }: { categories: CategoryView[] }) {
+export function QuickCapture({
+    categories,
+}: {
+    categories: CategoryView[];
+}) {
     const [error, setError] = useState<string | null>(null);
+    const [open, setOpen] = useState(false);
+    const [formKey, setFormKey] = useState(0);
     const [pending, start] = useTransition();
 
     function onSubmit(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
+
         const form = e.currentTarget;
-        const entries = Object.entries(Object.fromEntries(new FormData(form))).filter(
-            ([, v]) => v !== "",
+        const data = Object.fromEntries(new FormData(form));
+
+        if (data.categoryId === "none") {
+            delete data.categoryId;
+        }
+
+        const entries = Object.entries(data).filter(
+            ([, value]) => value !== ""
         );
 
         start(async () => {
             const res = await createItem(Object.fromEntries(entries));
+
             if (res.ok) {
-                form.reset();
                 setError(null);
+                setFormKey((key) => key + 1);
+                setOpen(false);
             } else {
                 setError(res.error);
             }
@@ -42,68 +73,182 @@ export function QuickCapture({ categories }: { categories: CategoryView[] }) {
     }
 
     return (
-        <form onSubmit={onSubmit} className="space-y-3 rounded-xl border p-4">
-            <div className="flex gap-2">
-                <Input name="title" placeholder="¿Qué se te ocurrió?" required maxLength={200} />
-                <Button type="submit" disabled={pending}>
-                    {pending ? "Guardando…" : "Guardar"}
-                </Button>
-            </div>
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger
+                render={<Button variant="default">Nueva tarea</Button>}
+            />
 
-            <details className="text-sm">
-                <summary className="cursor-pointer text-muted-foreground">Más detalles</summary>
-                <div className="mt-3 space-y-3">
-                    <Textarea name="description" placeholder="Descripción (opcional)" />
+            <DialogContent className="sm:max-w-xl max-h-[85vh] overflow-y-auto">
+                <DialogHeader>
+                    <DialogTitle>Tarea</DialogTitle>
+                    <DialogDescription>
+                        Anota rápidamente una idea o proyecto para que no se te olvide.
+                    </DialogDescription>
+                </DialogHeader>
 
-                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                        <div className="space-y-1">
-                            <Label htmlFor="kind">Tipo</Label>
-                            <select id="kind" name="kind" defaultValue="idea" className={selectClass}>
-                                <option value="idea">Idea</option>
-                                <option value="project">Proyecto</option>
-                            </select>
-                        </div>
-                        <div className="space-y-1">
-                            <Label htmlFor="categoryId">Categoría</Label>
-                            <select id="categoryId" name="categoryId" defaultValue="" className={selectClass}>
-                                <option value="">Sin categoría</option>
-                                {categories.map((c) => (
-                                    <option key={c.id} value={c.id}>{c.name}</option>
-                                ))}
-                            </select>
-                        </div>
-                        <div className="space-y-1">
-                            <Label htmlFor="tags">Etiquetas</Label>
-                            <Input id="tags" name="tags" placeholder="separadas por coma" />
-                        </div>
-                        {SCALES.map((s) => (
-                            <div key={s.name} className="space-y-1">
-                                <Label htmlFor={s.name}>{s.label} (1-5)</Label>
-                                <select id={s.name} name={s.name} defaultValue={s.def} className={selectClass}>
-                                    {[1, 2, 3, 4, 5].map((n) => (
-                                        <option key={n} value={n}>{n}</option>
-                                    ))}
-                                </select>
+                <form
+                    key={formKey}
+                    onSubmit={onSubmit}
+                    className="space-y-6"
+                >
+                    <section className="space-y-3">
+                        <div className="space-y-3">
+                            <div className="space-y-1">
+                                <Label htmlFor="title">Nombre</Label>
+                                <Input
+                                    id="title"
+                                    name="title"
+                                    placeholder="¿Qué se te ocurrió?"
+                                    required
+                                    maxLength={200}
+                                />
                             </div>
-                        ))}
 
-                        <div className="space-y-1">
-                            <Label htmlFor="estimatedMinutes">Tiempo estimado (min)</Label>
-                            <Input id="estimatedMinutes" name="estimatedMinutes" type="number" min={1} />
+                            <div className="space-y-1">
+                                <Label htmlFor="description">
+                                    Descripción
+                                </Label>
+                                <Textarea
+                                    id="description"
+                                    name="description"
+                
+                                    placeholder="Cuéntanos un poco más..."
+                                />
+                            </div>
+
+                            <div className="grid grid-cols-2 gap-3">
+                                <div className="space-y-1">
+                                    <Label>Tipo</Label>
+                                    <Select name="kind" defaultValue="idea">
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue placeholder="Tipo" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="idea">
+                                                Idea
+                                            </SelectItem>
+                                            <SelectItem value="project">
+                                                Proyecto
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+
+                                <div className="space-y-1">
+                                    <Label>Categoría</Label>
+                                    <Select
+                                        name="categoryId"
+                                        defaultValue="none"
+                                    >
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue placeholder="Categoría" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="none">
+                                                Sin categoría
+                                            </SelectItem>
+                                            {categories.map((c) => (
+                                                <SelectItem
+                                                    key={c.id}
+                                                    value={c.id}
+                                                >
+                                                    {c.name}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            </div>
+
+                            <div className="space-y-1">
+                                <Label htmlFor="tags">Etiquetas</Label>
+                                <Input
+                                    id="tags"
+                                    name="tags"
+                                    placeholder="Ej: programación, aprendizaje, personal"
+                                />
+                            </div>
                         </div>
-                        <div className="space-y-1">
-                            <Label htmlFor="maxMinutes">Máximo a invertir (min)</Label>
-                            <Input id="maxMinutes" name="maxMinutes" type="number" min={1} />
+                    </section>
+
+                    <div className="border-t" />
+
+                
+                    <section className="space-y-3">
+
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            {SCALES.map((s) => (
+                                <div key={s.name} className="space-y-1">
+                                    <Label>{s.label}</Label>
+
+                                    <Select
+                                        name={s.name}
+                                        defaultValue={String(s.def)}
+                                    >
+                                        <SelectTrigger className="w-full">
+                                            <SelectValue />
+                                        </SelectTrigger>
+
+                                        <SelectContent>
+                                            {[1, 2, 3, 4, 5].map((n) => (
+                                                <SelectItem
+                                                    key={n}
+                                                    value={String(n)}
+                                                >
+                                                    {n}
+                                                </SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                    </Select>
+                                </div>
+                            ))}
                         </div>
-                        <div className="space-y-1">
-                            <Label htmlFor="dueDate">Fecha límite</Label>
-                            <Input id="dueDate" name="dueDate" type="date" />
+                    </section>
+
+                    <div className="border-t" />
+                    <section className="space-y-3">
+
+                        <div className="grid grid-cols-2 gap-3">
+                            <DurationPicker
+                                name="estimatedMinutes"
+                                label="Tiempo estimado"
+                            />
+
+                            <DurationPicker
+                                name="maxMinutes"
+                                label="Máximo a invertir"
+                            />
+
+                            <div className="col-span-2">
+                                <DatePickerField
+                                    name="dueDate"
+                                    label="Fecha límite"
+                                />
+                            </div>
                         </div>
+                    </section>
+
+                    {error && (
+                        <p className="text-sm text-destructive">
+                            {error}
+                        </p>
+                    )}
+
+                    <div className="flex justify-end gap-2 pt-2">
+                        <Button
+                            type="button"
+                            variant="outline"
+                            onClick={() => setOpen(false)}
+                        >
+                            Cancelar
+                        </Button>
+
+                        <Button type="submit" disabled={pending}>
+                            {pending ? "Guardando…" : "Guardar"}
+                        </Button>
                     </div>
-                </div>
-            </details>
-
-            {error && <p className="text-sm text-destructive">{error}</p>}
-        </form>
+                </form>
+            </DialogContent>
+        </Dialog>
     );
 }

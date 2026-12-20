@@ -199,6 +199,7 @@ function Board({
             )}
 
             <DndContext
+                id="bento-board"
                 sensors={sensors}
                 collisionDetection={closestCenter}
                 onDragStart={(e) => setActiveId(String(e.active.id))}

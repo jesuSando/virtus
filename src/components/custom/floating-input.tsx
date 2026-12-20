@@ -37,13 +37,10 @@ const FloatingInput = forwardRef<HTMLInputElement, FloatingInputProps>(
                     className="
                         pointer-events-none absolute left-3 top-3/5 -translate-y-1/2 rounded-full
                         text-sm text-muted-foreground transition-all duration-200
-                        peer-focus:-top-0 peer-focus:translate-y-0
-                        peer-[:not(:placeholder-shown)]:-top-0
+                        peer-focus:-top-2 peer-focus:translate-y-0
+                        peer-[:not(:placeholder-shown)]:-top-2
                         peer-[:not(:placeholder-shown)]:translate-y-0
-                        peer-focus:bg-background
-                        peer-[:not(:placeholder-shown)]:bg-background
-                        peer-focus:px-1
-                        peer-[:not(:placeholder-shown)]:px-1
+           
                     "
                 >
                     {label}
