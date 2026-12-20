@@ -35,6 +35,15 @@ const SCALES = [
     { name: "urgency", label: "Urgencia", def: 1 },
 ];
 
+type Opt = { value: string; label: string };
+
+const labelOf = (opts: Opt[], fallback: string) => (value: string) =>
+    opts.find((o) => o.value === value)?.label ?? fallback;
+
+const KIND_ITEMS: Opt[] = [
+    { value: "idea", label: "Idea" },
+    { value: "project", label: "Proyecto" },
+];
 export function QuickCapture({
     categories,
 }: {
@@ -71,6 +80,11 @@ export function QuickCapture({
             }
         });
     }
+
+    const categoryItems: Opt[] = [
+        { value: "none", label: "Sin categoría" },
+        ...categories.map((c) => ({ value: c.id, label: c.name })),
+    ];
 
     return (
         <Dialog open={open} onOpenChange={setOpen}>
@@ -111,7 +125,7 @@ export function QuickCapture({
                                 <Textarea
                                     id="description"
                                     name="description"
-                
+
                                     placeholder="Cuéntanos un poco más..."
                                 />
                             </div>
@@ -121,39 +135,25 @@ export function QuickCapture({
                                     <Label>Tipo</Label>
                                     <Select name="kind" defaultValue="idea">
                                         <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Tipo" />
+                                            <SelectValue placeholder="Tipo">{labelOf(KIND_ITEMS, "Tipo")}</SelectValue>
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="idea">
-                                                Idea
-                                            </SelectItem>
-                                            <SelectItem value="project">
-                                                Proyecto
-                                            </SelectItem>
+                                            {KIND_ITEMS.map((o) => (
+                                                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
+                                            ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
 
                                 <div className="space-y-1">
                                     <Label>Categoría</Label>
-                                    <Select
-                                        name="categoryId"
-                                        defaultValue="none"
-                                    >
+                                    <Select name="categoryId" defaultValue="none">
                                         <SelectTrigger className="w-full">
-                                            <SelectValue placeholder="Categoría" />
+                                            <SelectValue placeholder="Categoría">{labelOf(categoryItems, "Categoría")}</SelectValue>
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="none">
-                                                Sin categoría
-                                            </SelectItem>
-                                            {categories.map((c) => (
-                                                <SelectItem
-                                                    key={c.id}
-                                                    value={c.id}
-                                                >
-                                                    {c.name}
-                                                </SelectItem>
+                                            {categoryItems.map((o) => (
+                                                <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
@@ -173,7 +173,7 @@ export function QuickCapture({
 
                     <div className="border-t" />
 
-                
+
                     <section className="space-y-3">
 
                         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
