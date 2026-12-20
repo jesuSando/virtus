@@ -84,10 +84,10 @@ async function Loader() {
 export default function StatsPage() {
     return (
         <main className="mx-auto max-w-3xl space-y-6 p-6">
-            <header className="flex items-center justify-between">
+            <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold">Estadísticas</h1>
                 <Link href="/" className="text-sm text-muted-foreground hover:underline">← Tablero</Link>
-            </header>
+            </div>
 
             <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
                 <Loader />

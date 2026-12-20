@@ -18,7 +18,7 @@ export function AppSidebar() {
 
     return (
         <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r p-4 md:flex">
-            <p className="mb-6 text-xl font-semibold">virtus</p>
+            <p className="mb-6 text-2xl font-bold">virtus</p>
 
             <nav className="flex flex-1 flex-col gap-1">
                 {LINKS.map((l) => {
@@ -40,7 +40,7 @@ export function AppSidebar() {
 
             <form action={logout}>
                 <Button variant="ghost" size="sm" type="submit" className="w-full justify-start">
-                    Salir
+                    Cerrar sesión
                 </Button>
             </form>
         </aside>

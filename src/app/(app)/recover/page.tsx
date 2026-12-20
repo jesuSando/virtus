@@ -25,10 +25,10 @@ async function Loader() {
 export default function RecoverPage() {
     return (
         <main className="mx-auto max-w-3xl space-y-6 p-6">
-            <header className="flex items-center justify-between">
+            <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold">Olvidados</h1>
                 <Link href="/" className="text-sm text-muted-foreground hover:underline">← Tablero</Link>
-            </header>
+            </div>
 
             <p className="text-sm text-muted-foreground">
                 Proyectos pausados e ideas que llevan más de 30 días sin tocarse. No hay prisa:

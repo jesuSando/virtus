@@ -23,10 +23,10 @@ async function CategoriesLoader() {
 export default function SettingsPage() {
     return (
         <main className="mx-auto max-w-xl space-y-8 p-6">
-            <header className="flex items-center justify-between">
+            <div className="flex items-center justify-between">
                 <h1 className="text-2xl font-semibold">Ajustes</h1>
                 <Link href="/" className="text-sm text-muted-foreground hover:underline">← Tablero</Link>
-            </header>
+            </div>
 
             <section className="space-y-4">
                 <h2 className="text-lg font-medium">Prioridad</h2>
