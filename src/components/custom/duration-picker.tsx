@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -13,11 +12,12 @@ import {
 type Props = {
     name: string;
     label: string;
+    defaultValue?: number; // minutos totales
 };
 
-export function DurationPicker({ name, label }: Props) {
-    const [hours, setHours] = useState("0");
-    const [minutes, setMinutes] = useState("0");
+export function DurationPicker({ name, label, defaultValue }: Props) {
+    const [hours, setHours] = useState(String(Math.min(Math.floor((defaultValue ?? 0) / 60), 24)));
+    const [minutes, setMinutes] = useState(String((defaultValue ?? 0) % 60));
 
     const total = Number(hours) * 60 + Number(minutes);
 
