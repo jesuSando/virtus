@@ -19,6 +19,7 @@ import { fitsAvailable } from "@/lib/scoring/score";
 import type { CategoryView, ItemView } from "@/lib/items/types";
 import { BentoCard, TIER_CLASS } from "./bento-card";
 import { ItemDialog } from "./item-dialog";
+import { Switch } from "@/components/ui/switch";
 
 const noStrategy = () => null;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -58,69 +59,82 @@ export function BentoBoard({
 
     return (
         <div className="space-y-3">
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-                <label htmlFor="minutes" className="text-muted-foreground">Tengo</label>
-                <Input
-                    id="minutes"
-                    type="number"
-                    min={1}
-                    placeholder="min"
-                    value={minutes}
-                    onChange={(e) => setMinutes(e.target.value)}
-                    className="w-24"
-                />
-                <label className="flex items-center gap-1.5 text-muted-foreground">
-                    <input
-                        type="checkbox"
-                        checked={onlyFit}
-                        disabled={!available}
-                        onChange={(e) => setOnlyFit(e.target.checked)}
-                        className="size-4"
-                    />
-                    Ocultar lo que no cabe
-                </label>
+            <div className="grid grid-cols-3 gap-3 text-sm">
+                {/* Columna izquierda */}
+                <div className="flex flex-col justify-center gap-2">
+                    <div className="flex items-center gap-2">
+                        <label htmlFor="minutes" className="text-muted-foreground">
+                            Tengo
+                        </label>
+                        <Input
+                            id="minutes"
+                            type="number"
+                            min={1}
+                            placeholder="min"
+                            value={minutes}
+                            onChange={(e) => setMinutes(e.target.value)}
+                            className="w-24"
+                        />
+                    </div>
 
-                {categories.length > 0 && (
-                    <select
-                        value={activeCategory}
-                        onChange={(e) => setCategoryFilter(e.target.value)}
-                        className={selectClass}
-                        aria-label="Filtrar por categoría"
-                    >
-                        <option value="">Todas las categorías</option>
-                        {categories.map((c) => (
-                            <option key={c.id} value={c.id}>{c.name}</option>
-                        ))}
-                    </select>
-                )}
+                    <div className="flex items-center gap-2">
+                        <Switch
+                            id="onlyFit"
+                            checked={onlyFit}
+                            disabled={!available}
+                            onCheckedChange={setOnlyFit}
+                        />
+                        <label htmlFor="onlyFit" className="text-muted-foreground cursor-pointer">
+                            Ocultar lo que no cabe
+                        </label>
+                    </div>
+                </div>
 
-                {allTags.length > 0 && (
-                    <select
-                        value={activeTag}
-                        onChange={(e) => setTagFilter(e.target.value)}
-                        className={selectClass}
-                        aria-label="Filtrar por etiqueta"
-                    >
-                        <option value="">Todas las etiquetas</option>
-                        {allTags.map((t) => (
-                            <option key={t} value={t}>#{t}</option>
-                        ))}
-                    </select>
-                )}
+                {/* Columna derecha */}
+                <div className="flex flex-col justify-center gap-2">
+                    {categories.length > 0 && (
+                        <select
+                            value={activeCategory}
+                            onChange={(e) => setCategoryFilter(e.target.value)}
+                            className={selectClass}
+                            aria-label="Filtrar por categoría"
+                        >
+                            <option value="">Todas las categorías</option>
+                            {categories.map((c) => (
+                                <option key={c.id} value={c.id}>{c.name}</option>
+                            ))}
+                        </select>
+                    )}
 
-                {hasFilters && (
-                    <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                            setMinutes("");
-                            setCategoryFilter("");
-                            setTagFilter("");
-                        }}
-                    >
-                        Limpiar
-                    </Button>
-                )}
+                    {allTags.length > 0 && (
+                        <select
+                            value={activeTag}
+                            onChange={(e) => setTagFilter(e.target.value)}
+                            className={selectClass}
+                            aria-label="Filtrar por etiqueta"
+                        >
+                            <option value="">Todas las etiquetas</option>
+                            {allTags.map((t) => (
+                                <option key={t} value={t}>#{t}</option>
+                            ))}
+                        </select>
+                    )}
+                </div>
+
+
+                <Button
+                    size="lg"
+                    variant="default"
+                    disabled={!hasFilters}
+                    onClick={() => {
+                        setMinutes("");
+                        setCategoryFilter("");
+                        setTagFilter("");
+                    }}
+                >
+                    Limpiar
+                </Button>
+
             </div>
 
             <Board
@@ -132,7 +146,7 @@ export function BentoBoard({
                 matches={matches}
                 suggestedId={suggestedId}
             />
-        </div>
+        </div >
     );
 }
 
