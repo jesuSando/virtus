@@ -29,8 +29,8 @@ export function AppNavbar() {
             <Breadcrumb>
                 <BreadcrumbList>
                     <BreadcrumbItem>
-                        <BreadcrumbLink>
-                            <Link href="/">Virtus</Link>
+                        <BreadcrumbLink render={<Link href="/" />}>
+                            Virtus
                         </BreadcrumbLink>
                     </BreadcrumbItem>
 

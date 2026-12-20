@@ -20,6 +20,7 @@ import type { CategoryView, ItemView } from "@/lib/items/types";
 import { BentoCard, TIER_CLASS } from "./bento-card";
 import { ItemDialog } from "./item-dialog";
 import { Switch } from "@/components/ui/switch";
+import { BoardToolbar } from "./board-toolbar";
 
 const noStrategy = () => null;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -35,6 +36,7 @@ export function BentoBoard({
     const [onlyFit, setOnlyFit] = useState(false);
     const [categoryFilter, setCategoryFilter] = useState("");
     const [tagFilter, setTagFilter] = useState("");
+    const [search, setSearch] = useState("");
 
     const n = Number(minutes);
     const available = Number.isFinite(n) && n > 0 ? n : null;
@@ -45,9 +47,18 @@ export function BentoBoard({
     const activeCategory = categories.some((c) => c.id === categoryFilter) ? categoryFilter : "";
     const activeTag = allTags.includes(tagFilter) ? tagFilter : "";
 
-    const matches = (i: ItemView) =>
-        (!activeCategory || i.category?.id === activeCategory) &&
-        (!activeTag || i.tags.includes(activeTag));
+    const matches = (i: ItemView) => {
+        const query = search.toLowerCase().trim();
+
+        return (
+            (!query ||
+                i.title.toLowerCase().includes(query) ||
+                i.tags.some((tag) => tag.toLowerCase().includes(query))
+            ) &&
+            (!activeCategory || i.category?.id === activeCategory) &&
+            (!activeTag || i.tags.includes(activeTag))
+        );
+    };
 
     // items llega ordenado por puntuación: el primero que cabe (y no está pausado) es la sugerencia
     const suggestedId = available
@@ -59,83 +70,22 @@ export function BentoBoard({
 
     return (
         <div className="space-y-3">
-            <div className="grid grid-cols-3 gap-3 text-sm">
-                {/* Columna izquierda */}
-                <div className="flex flex-col justify-center gap-2">
-                    <div className="flex items-center gap-2">
-                        <label htmlFor="minutes" className="text-muted-foreground">
-                            Tengo
-                        </label>
-                        <Input
-                            id="minutes"
-                            type="number"
-                            min={1}
-                            placeholder="min"
-                            value={minutes}
-                            onChange={(e) => setMinutes(e.target.value)}
-                            className="w-24"
-                        />
-                    </div>
 
-                    <div className="flex items-center gap-2">
-                        <Switch
-                            id="onlyFit"
-                            checked={onlyFit}
-                            disabled={!available}
-                            onCheckedChange={setOnlyFit}
-                        />
-                        <label htmlFor="onlyFit" className="text-muted-foreground cursor-pointer">
-                            Ocultar lo que no cabe
-                        </label>
-                    </div>
-                </div>
-
-                {/* Columna derecha */}
-                <div className="flex flex-col justify-center gap-2">
-                    {categories.length > 0 && (
-                        <select
-                            value={activeCategory}
-                            onChange={(e) => setCategoryFilter(e.target.value)}
-                            className={selectClass}
-                            aria-label="Filtrar por categoría"
-                        >
-                            <option value="">Todas las categorías</option>
-                            {categories.map((c) => (
-                                <option key={c.id} value={c.id}>{c.name}</option>
-                            ))}
-                        </select>
-                    )}
-
-                    {allTags.length > 0 && (
-                        <select
-                            value={activeTag}
-                            onChange={(e) => setTagFilter(e.target.value)}
-                            className={selectClass}
-                            aria-label="Filtrar por etiqueta"
-                        >
-                            <option value="">Todas las etiquetas</option>
-                            {allTags.map((t) => (
-                                <option key={t} value={t}>#{t}</option>
-                            ))}
-                        </select>
-                    )}
-                </div>
-
-
-                <Button
-                    size="lg"
-                    variant="default"
-                    disabled={!hasFilters}
-                    onClick={() => {
-                        setMinutes("");
-                        setCategoryFilter("");
-                        setTagFilter("");
-                    }}
-                >
-                    Limpiar
-                </Button>
-
-            </div>
+            <BoardToolbar
+                search={search}
+                setSearch={setSearch}
+                minutes={minutes}
+                setMinutes={setMinutes}
+                onlyFit={onlyFit}
+                setOnlyFit={setOnlyFit}
+                activeCategory={activeCategory}
+                setCategoryFilter={setCategoryFilter}
+                activeTag={activeTag}
+                setTagFilter={setTagFilter}
+                categories={categories}
+                allTags={allTags}
+                available={available}
+            />
 
             <Board
                 key={items.map((i) => i.id).join(",")}

@@ -1,51 +1,30 @@
 import { Suspense } from "react";
-import Link from "next/link";
-import { signOut } from "@/auth";
-import { Button } from "@/components/ui/button";
-import { QuickCapture } from "@/components/quick-capture";
 import { QuickCaptureLoader } from "@/components/quick-capture-loader";
+import { QuickCapture } from "@/components/quick-capture";
 import { ItemList } from "@/components/item-list";
 
 export default function Home() {
   return (
-    <main className="flex min-h-screen w-full flex-col gap-4 p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">virtus</h1>
+    <main className="w-full min-h-[calc(100vh-4rem)]">
+      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 p-4 md:p-6">
 
-        <div className="flex items-center gap-3">
-          <Link href="/recover" className="text-sm text-muted-foreground hover:underline">
-            Olvidados
-          </Link>
-          <Link href="/stats" className="text-sm text-muted-foreground hover:underline">
-            Estadísticas
-          </Link>
-          <Link href="/settings" className="text-sm text-muted-foreground hover:underline">
-            Ajustes
-          </Link>
-          <form
-            action={async () => {
-              "use server";
-              await signOut({ redirectTo: "/login" });
-            }}
-          >
-            <Button variant="ghost" size="sm" type="submit">Salir</Button>
-          </form>
-        </div>
-      </div>
-
-      <section className="flex w-full flex-1 gap-4">
-        <div className="w-1/3">
+        <section>
           <Suspense fallback={<QuickCapture categories={[]} />}>
             <QuickCaptureLoader />
           </Suspense>
-        </div>
+        </section>
 
-        <div className="flex-2">
-          <Suspense fallback={<p className="text-muted-foreground">Cargando…</p>}>
+        <section className="min-w-0">
+          <Suspense fallback={
+            <p className="text-sm text-muted-foreground">
+              Cargando tablero...
+            </p>
+          }>
             <ItemList />
           </Suspense>
-        </div>
-      </section>
+        </section>
+
+      </div>
     </main>
   );
 }
