@@ -20,13 +20,20 @@ export function BentoCard({
 }) {
     const { tier } = item;
     const showProgress = item.kind === "project" || item.subtasks.length > 0;
-
+    const categoryColor = item.category?.color ?? "#fcfcfc";
     return (
         <article
+            style={{
+                backgroundColor: categoryColor,
+                borderColor: `color-mix(in srgb, ${categoryColor}, var(--border))`,
+            }}
             className={cn(
-                "flex h-full w-full select-none flex-col gap-2 overflow-hidden rounded-xl border bg-card p-4 text-card-foreground shadow-sm transition-shadow",
-                overlay ? "cursor-grabbing shadow-xl" : "cursor-grab hover:shadow-md",
-                tier === "hero" && "bg-primary/5",
+                "flex h-full w-full select-none flex-col gap-3",
+                "overflow-hidden rounded-xl border p-4",
+                "text-card-foreground transition-all",
+                overlay
+                    ? "cursor-grabbing shadow-xl"
+                    : "cursor-grab hover:-translate-y-0.5 hover:shadow-md",
             )}
         >
             <div className="flex items-start justify-between gap-2">

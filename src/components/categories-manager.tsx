@@ -5,10 +5,11 @@ import { createCategory, deleteCategory } from "@/app/actions/taxonomy";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import type { CategoryView } from "@/lib/items/types";
+import { ColorPicker } from "@/components/custom/color-picker";
 
 export function CategoriesManager({ categories }: { categories: CategoryView[] }) {
     const [name, setName] = useState("");
-    const [color, setColor] = useState("#6366f1");
+    const [color, setColor] = useState("#a3c4f3");
     const [error, setError] = useState<string | null>(null);
     const [confirmId, setConfirmId] = useState<string | null>(null);
     const [pending, start] = useTransition();
@@ -53,13 +54,7 @@ export function CategoriesManager({ categories }: { categories: CategoryView[] }
             )}
 
             <form onSubmit={onAdd} className="flex items-center gap-2">
-                <input
-                    type="color"
-                    value={color}
-                    onChange={(e) => setColor(e.target.value)}
-                    className="h-9 w-10 cursor-pointer rounded-md border border-input bg-background p-1"
-                    aria-label="Color"
-                />
+                <ColorPicker value={color} onChange={setColor} />
                 <Input
                     value={name}
                     onChange={(e) => setName(e.target.value)}
