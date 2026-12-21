@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/popover";
 import { SlidersHorizontal, X, Search } from "lucide-react";
 import { FilterCombobox } from "@/components/custom/filter-combobox";
+import { ViewToggle, type BoardView } from "./view-toggle";
 
 type BoardToolbarProps = {
     search: string;
@@ -26,6 +27,8 @@ type BoardToolbarProps = {
     categories: { id: string; name: string }[];
     allTags: string[];
     available: number | null;
+    view: BoardView;
+    setView: (v: BoardView) => void;
 };
 
 export function BoardToolbar({
@@ -42,6 +45,8 @@ export function BoardToolbar({
     categories,
     allTags,
     available,
+    view,
+    setView,
 }: BoardToolbarProps) {
     const hasFilters = !!(
         minutes || activeCategory || activeTag || onlyFit
@@ -153,6 +158,7 @@ export function BoardToolbar({
                     </div>
                 </PopoverContent>
             </Popover>
+            <ViewToggle view={view} setView={setView} />
         </div>
     );
 }

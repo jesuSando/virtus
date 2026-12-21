@@ -19,8 +19,9 @@ import { fitsAvailable } from "@/lib/scoring/score";
 import type { CategoryView, ItemView } from "@/lib/items/types";
 import { BentoCard, TIER_CLASS } from "./bento-card";
 import { ItemDialog } from "./item-dialog";
-import { Switch } from "@/components/ui/switch";
 import { BoardToolbar } from "./board-toolbar";
+import { ViewToggle, type BoardView } from "./view-toggle";
+import { BoardList } from "./board-list";
 
 const noStrategy = () => null;
 const selectClass = "h-9 rounded-md border border-input bg-background px-2 text-sm";
@@ -37,6 +38,7 @@ export function BentoBoard({
     const [categoryFilter, setCategoryFilter] = useState("");
     const [tagFilter, setTagFilter] = useState("");
     const [search, setSearch] = useState("");
+    const [view, setView] = useState<BoardView>("bento");
 
     const n = Number(minutes);
     const available = Number.isFinite(n) && n > 0 ? n : null;
@@ -85,6 +87,8 @@ export function BentoBoard({
                 categories={categories}
                 allTags={allTags}
                 available={available}
+                view={view}
+                setView={setView}
             />
 
             <Board
@@ -95,6 +99,7 @@ export function BentoBoard({
                 onlyFit={onlyFit}
                 matches={matches}
                 suggestedId={suggestedId}
+                view={view}
             />
         </div >
     );
@@ -107,6 +112,7 @@ function Board({
     onlyFit,
     matches,
     suggestedId,
+    view,
 }: {
     items: ItemView[];
     categories: CategoryView[];
@@ -114,6 +120,7 @@ function Board({
     onlyFit: boolean;
     matches: (i: ItemView) => boolean;
     suggestedId: string | null;
+    view: BoardView;
 }) {
     const [order, setOrder] = useState(() => items.map((i) => i.id));
     const [activeId, setActiveId] = useState<string | null>(null);
@@ -161,31 +168,39 @@ function Board({
                     Nada coincide con los filtros actuales. Prueba a limpiarlos.
                 </p>
             )}
+            {view === "list" ? (
+                <BoardList
+                    items={visible}
+                    available={available}
+                    suggestedId={suggestedId}
+                    onOpen={setOpenId}
+                />
+            ) : (
+                <DndContext
+                    id="bento-board"
+                    sensors={sensors}
+                    collisionDetection={closestCenter}
+                    onDragStart={(e) => setActiveId(String(e.active.id))}
+                    onDragEnd={onDragEnd}
+                    onDragCancel={() => setActiveId(null)}
+                >
+                    <SortableContext items={visible.map((i) => i.id)} strategy={noStrategy}>
+                        <div className="grid auto-rows-[9rem] grid-flow-dense grid-cols-2 gap-3 lg:grid-cols-4">
+                            {visible.map((item) => (
+                                <SortableCard
+                                    key={item.id}
+                                    item={item}
+                                    dimmed={!!available && !fitsAvailable(item, available)}
+                                    suggested={item.id === suggestedId}
+                                    onOpen={() => setOpenId(item.id)}
+                                />
+                            ))}
+                        </div>
+                    </SortableContext>
 
-            <DndContext
-                id="bento-board"
-                sensors={sensors}
-                collisionDetection={closestCenter}
-                onDragStart={(e) => setActiveId(String(e.active.id))}
-                onDragEnd={onDragEnd}
-                onDragCancel={() => setActiveId(null)}
-            >
-                <SortableContext items={visible.map((i) => i.id)} strategy={noStrategy}>
-                    <div className="grid auto-rows-[9rem] grid-flow-dense grid-cols-2 gap-3 lg:grid-cols-4">
-                        {visible.map((item) => (
-                            <SortableCard
-                                key={item.id}
-                                item={item}
-                                dimmed={!!available && !fitsAvailable(item, available)}
-                                suggested={item.id === suggestedId}
-                                onOpen={() => setOpenId(item.id)}
-                            />
-                        ))}
-                    </div>
-                </SortableContext>
-
-                <DragOverlay>{activeItem ? <BentoCard item={activeItem} overlay /> : null}</DragOverlay>
-            </DndContext>
+                    <DragOverlay>{activeItem ? <BentoCard item={activeItem} overlay /> : null}</DragOverlay>
+                </DndContext>
+            )}
 
             <ItemDialog
                 item={openId ? (byId.get(openId) ?? null) : null}

@@ -17,7 +17,7 @@ export function AppSidebar() {
     const pathname = usePathname();
 
     return (
-        <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r p-4 md:flex">
+        <aside className="sticky top-0 hidden h-screen w-56 shrink-0 flex-col border-r p-4 md:flex bg-[#ececec]">
             <p className="mb-6 text-2xl font-bold">virtus</p>
 
             <nav className="flex flex-1 flex-col gap-1">
