@@ -63,41 +63,9 @@ export async function ItemList() {
         tags: i.tags.map((t) => t.name).sort(),
     });
 
-    const stats = [
-        {
-            label: "En el tablero",
-            value: open.length,
-        },
-        {
-            label: "Completados",
-            value: done.length,
-        },
-        {
-            label: "Total de elementos",
-            value: ranked.length,
-        },
-    ];
 
     return (
         <div className="space-y-8">
-
-            {/* Overview */}
-            <div className="grid grid-cols-3 border-y divide-x">
-                {stats.map((stat) => (
-                    <div
-                        key={stat.label}
-                        className="flex flex-col gap-1 py-4 px-3 md:px-5"
-                    >
-                        <span className="text-2xl font-semibold tracking-tight tabular-nums">
-                            {String(stat.value).padStart(2, "0")}
-                        </span>
-
-                        <span className="text-xs text-muted-foreground">
-                            {stat.label}
-                        </span>
-                    </div>
-                ))}
-            </div>
 
             <section className="space-y-5">
                 {open.length === 0 ? (

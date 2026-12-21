@@ -2,8 +2,9 @@ import { db } from "@/lib/db";
 import { requireUserId } from "@/lib/session";
 import { parseWeights } from "@/lib/scoring/weights";
 import { rankItems, timeFlags } from "@/lib/scoring/score";
+import { cache } from "react";
 
-export async function getRankedItems() {
+export const getRankedItems = cache(async () => {
     const userId = await requireUserId();
     const [user, items] = await Promise.all([
         db.user.findUnique({ where: { id: userId }, select: { weights: true } }),
@@ -19,7 +20,7 @@ export async function getRankedItems() {
 
     const weights = parseWeights(user?.weights);
     return rankItems(items, weights).map((i) => ({ ...i, ...timeFlags(i) }));
-}
+});
 
 export async function getCategories() {
     const userId = await requireUserId();
