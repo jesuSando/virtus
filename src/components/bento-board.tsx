@@ -152,10 +152,6 @@ function Board({
     return (
         <div className="space-y-3">
             <div className="flex min-h-8 items-center justify-between text-sm text-muted-foreground">
-                <span>
-                    {visible.length} en el tablero
-                    {available && onlyFit && ` · caben en ${available} min`}
-                </span>
                 {isManual && (
                     <Button size="sm" variant="ghost" onClick={() => setOrder(items.map((i) => i.id))}>
                         Reordenar por prioridad
@@ -185,15 +181,19 @@ function Board({
                     onDragCancel={() => setActiveId(null)}
                 >
                     <SortableContext items={visible.map((i) => i.id)} strategy={noStrategy}>
-                        <div className="grid auto-rows-[minmax(11rem,auto)] grid-flow-dense grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        <div className="columns-1 sm:columns-2 lg:columns-3 xl:columns-4 gap-4 space-y-4">
                             {visible.map((item) => (
-                                <SortableCard
+                                <div
                                     key={item.id}
-                                    item={item}
-                                    dimmed={!!available && !fitsAvailable(item, available)}
-                                    suggested={item.id === suggestedId}
-                                    onOpen={() => setOpenId(item.id)}
-                                />
+                                    className="mb-4 break-inside-avoid"
+                                >
+                                    <SortableCard
+                                        item={item}
+                                        dimmed={!!available && !fitsAvailable(item, available)}
+                                        suggested={item.id === suggestedId}
+                                        onOpen={() => setOpenId(item.id)}
+                                    />
+                                </div>
                             ))}
                         </div>
                     </SortableContext>
