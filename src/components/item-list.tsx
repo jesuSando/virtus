@@ -1,12 +1,8 @@
-
 import { connection } from "next/server";
 import { getCategories, getRankedItems } from "@/lib/items/queries";
 import { assignTiers } from "@/lib/scoring/score";
-import type { ItemView } from "@/lib/items/types";
+import { toView } from "@/lib/items/to-view";
 import { BentoBoard } from "./bento-board";
-import { ItemRow } from "./item-row";
-
-type Ranked = Awaited<ReturnType<typeof getRankedItems>>[number];
 
 export async function ItemList() {
     await connection();
@@ -17,100 +13,21 @@ export async function ItemList() {
     ]);
 
     const open = ranked.filter((i) => i.status !== "completed");
-
-    const done = ranked
-        .filter((i) => i.status === "completed")
-        .sort(
-            (a, b) =>
-                (b.completedAt?.getTime() ?? 0) -
-                (a.completedAt?.getTime() ?? 0)
-        );
-
     const tiers = assignTiers(open);
 
-    const toView = (i: Ranked): ItemView => ({
-        id: i.id,
-        title: i.title,
-        description: i.description,
-        kind: i.kind,
-        status: i.status,
-        score: i.score,
-        overBudget: i.overBudget,
-        tier: tiers.get(i.id) ?? "normal",
-        importance: i.importance,
-        interest: i.interest,
-        difficulty: i.difficulty,
-        value: i.value,
-        urgency: i.urgency,
-        estimatedMinutes: i.estimatedMinutes,
-        maxMinutes: i.maxMinutes,
-        dueDate: i.dueDate
-            ? i.dueDate.toISOString().slice(0, 10)
-            : null,
-        progress: i.progress,
-        subtasks: i.subtasks.map((s) => ({
-            id: s.id,
-            title: s.title,
-            done: s.done,
-        })),
-        category: i.category
-            ? {
-                id: i.category.id,
-                name: i.category.name,
-                color: i.category.color,
-            }
-            : null,
-        tags: i.tags.map((t) => t.name).sort(),
-    });
-
+    if (open.length === 0) {
+        return (
+            <div className="flex min-h-48 flex-col items-center justify-center gap-2 rounded-xl border border-dashed text-center">
+                <p className="text-sm font-medium">Tu tablero está vacío.</p>
+                <p className="text-sm text-muted-foreground">Cuando quieras, anota una idea.</p>
+            </div>
+        );
+    }
 
     return (
-        <div className="space-y-8">
-
-            <section className="space-y-5">
-                {open.length === 0 ? (
-                    <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed gap-2 text-center">
-                        <p className="font-medium text-sm">
-                            Tu tablero está vacío.
-                        </p>
-
-                        <p className="text-sm text-muted-foreground">
-                            Cuando quieras, anota una idea.
-                        </p>
-                    </div>
-                ) : (
-                    <BentoBoard
-                        items={open.map(toView)}
-                        categories={categories}
-                    />
-                )}
-            </section>
-
-            {done.length > 0 && (
-                <details className="group border-t pt-5">
-                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm">
-                        <span className="font-medium">
-                            Completados
-                            <span className="ml-2 text-muted-foreground">
-                                {done.length}
-                            </span>
-                        </span>
-
-                        <span className="text-xs text-muted-foreground transition-transform group-open:rotate-180">
-                            ↓
-                        </span>
-                    </summary>
-
-                    <ul className="mt-4 space-y-2">
-                        {done.map((i) => (
-                            <ItemRow
-                                key={i.id}
-                                item={toView(i)}
-                            />
-                        ))}
-                    </ul>
-                </details>
-            )}
-        </div>
+        <BentoBoard
+            items={open.map((i) => toView(i, tiers.get(i.id) ?? "normal"))}
+            categories={categories}
+        />
     );
 }

@@ -71,7 +71,7 @@ export function BentoBoard({
     const hasFilters = !!(minutes || activeCategory || activeTag);
 
     return (
-        <div className="space-y-3">
+        <div className="flex flex-col gap-6">
 
             <BoardToolbar
                 search={search}
@@ -151,13 +151,14 @@ function Board({
 
     return (
         <div className="space-y-3">
-            <div className="flex min-h-8 items-center justify-between text-sm text-muted-foreground">
-                {isManual && (
+            {isManual && (
+                <div className="flex min-h-8 items-center justify-between text-sm text-muted-foreground">
+
                     <Button size="sm" variant="ghost" onClick={() => setOrder(items.map((i) => i.id))}>
                         Reordenar por prioridad
                     </Button>
-                )}
-            </div>
+                </div>
+            )}
 
             {visible.length === 0 && (
                 <p className="text-muted-foreground">

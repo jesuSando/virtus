@@ -6,6 +6,7 @@ import { ItemList } from "@/components/item-list";
 import { WorkspaceTabs } from "@/components/workspace/workspace-tabs";
 import { BoardStats } from "@/components/workspace/board-stats";
 import { ForgottenList } from "@/components/workspace/forgotten-list";
+import { CompletedList } from "@/components/workspace/completed-list";
 
 export default function Home() {
   return (
@@ -27,6 +28,11 @@ export default function Home() {
         activeContent={
           <Suspense fallback={<p className="text-sm text-muted-foreground">Cargando tablero...</p>}>
             <ItemList />
+          </Suspense>
+        }
+        completedContent={
+          <Suspense fallback={<p className="text-sm text-muted-foreground">Cargando completados...</p>}>
+            <CompletedList />
           </Suspense>
         }
         forgottenContent={
