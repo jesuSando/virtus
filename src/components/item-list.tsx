@@ -1,3 +1,4 @@
+
 import { connection } from "next/server";
 import { getCategories, getRankedItems } from "@/lib/items/queries";
 import { assignTiers } from "@/lib/scoring/score";
@@ -9,12 +10,21 @@ type Ranked = Awaited<ReturnType<typeof getRankedItems>>[number];
 
 export async function ItemList() {
     await connection();
-    const [ranked, categories] = await Promise.all([getRankedItems(), getCategories()]);
+
+    const [ranked, categories] = await Promise.all([
+        getRankedItems(),
+        getCategories(),
+    ]);
 
     const open = ranked.filter((i) => i.status !== "completed");
+
     const done = ranked
         .filter((i) => i.status === "completed")
-        .sort((a, b) => (b.completedAt?.getTime() ?? 0) - (a.completedAt?.getTime() ?? 0));
+        .sort(
+            (a, b) =>
+                (b.completedAt?.getTime() ?? 0) -
+                (a.completedAt?.getTime() ?? 0)
+        );
 
     const tiers = assignTiers(open);
 
@@ -34,33 +44,101 @@ export async function ItemList() {
         urgency: i.urgency,
         estimatedMinutes: i.estimatedMinutes,
         maxMinutes: i.maxMinutes,
-        dueDate: i.dueDate ? i.dueDate.toISOString().slice(0, 10) : null,
+        dueDate: i.dueDate
+            ? i.dueDate.toISOString().slice(0, 10)
+            : null,
         progress: i.progress,
-        subtasks: i.subtasks.map((s) => ({ id: s.id, title: s.title, done: s.done })),
+        subtasks: i.subtasks.map((s) => ({
+            id: s.id,
+            title: s.title,
+            done: s.done,
+        })),
         category: i.category
-            ? { id: i.category.id, name: i.category.name, color: i.category.color }
+            ? {
+                id: i.category.id,
+                name: i.category.name,
+                color: i.category.color,
+            }
             : null,
         tags: i.tags.map((t) => t.name).sort(),
     });
 
+    const stats = [
+        {
+            label: "En el tablero",
+            value: open.length,
+        },
+        {
+            label: "Completados",
+            value: done.length,
+        },
+        {
+            label: "Total de elementos",
+            value: ranked.length,
+        },
+    ];
+
     return (
         <div className="space-y-8">
-            {open.length === 0 ? (
-                <p className="text-muted-foreground">
-                    Aún no hay nada en el tablero. Cuando quieras, anota una idea.
-                </p>
-            ) : (
-                <BentoBoard items={open.map(toView)} categories={categories} />
-            )}
+
+            {/* Overview */}
+            <div className="grid grid-cols-3 border-y divide-x">
+                {stats.map((stat) => (
+                    <div
+                        key={stat.label}
+                        className="flex flex-col gap-1 py-4 px-3 md:px-5"
+                    >
+                        <span className="text-2xl font-semibold tracking-tight tabular-nums">
+                            {String(stat.value).padStart(2, "0")}
+                        </span>
+
+                        <span className="text-xs text-muted-foreground">
+                            {stat.label}
+                        </span>
+                    </div>
+                ))}
+            </div>
+
+            <section className="space-y-5">
+                {open.length === 0 ? (
+                    <div className="flex min-h-48 flex-col items-center justify-center rounded-xl border border-dashed gap-2 text-center">
+                        <p className="font-medium text-sm">
+                            Tu tablero está vacío.
+                        </p>
+
+                        <p className="text-sm text-muted-foreground">
+                            Cuando quieras, anota una idea.
+                        </p>
+                    </div>
+                ) : (
+                    <BentoBoard
+                        items={open.map(toView)}
+                        categories={categories}
+                    />
+                )}
+            </section>
 
             {done.length > 0 && (
-                <details>
-                    <summary className="cursor-pointer text-sm text-muted-foreground">
-                        Completados ({done.length})
+                <details className="group border-t pt-5">
+                    <summary className="flex cursor-pointer list-none items-center justify-between text-sm">
+                        <span className="font-medium">
+                            Completados
+                            <span className="ml-2 text-muted-foreground">
+                                {done.length}
+                            </span>
+                        </span>
+
+                        <span className="text-xs text-muted-foreground transition-transform group-open:rotate-180">
+                            ↓
+                        </span>
                     </summary>
-                    <ul className="mt-3 space-y-2">
+
+                    <ul className="mt-4 space-y-2">
                         {done.map((i) => (
-                            <ItemRow key={i.id} item={toView(i)} />
+                            <ItemRow
+                                key={i.id}
+                                item={toView(i)}
+                            />
                         ))}
                     </ul>
                 </details>

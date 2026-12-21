@@ -28,7 +28,7 @@ export function ViewToggle({
                     "flex items-center justify-center rounded-md p-2 transition-all",
                     view === "bento"
                         ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
+                        : "text-muted-foreground hover:text-foreground hover:cursor-pointer",
                 )}
             >
                 <LayoutGrid size={17} />
@@ -43,7 +43,7 @@ export function ViewToggle({
                     "flex items-center justify-center rounded-md p-2 transition-all",
                     view === "list"
                         ? "bg-background text-foreground shadow-sm"
-                        : "text-muted-foreground hover:text-foreground",
+                        : "text-muted-foreground hover:text-foreground hover:cursor-pointer",
                 )}
             >
                 <List size={17} />

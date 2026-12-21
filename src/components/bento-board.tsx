@@ -185,7 +185,7 @@ function Board({
                     onDragCancel={() => setActiveId(null)}
                 >
                     <SortableContext items={visible.map((i) => i.id)} strategy={noStrategy}>
-                        <div className="grid auto-rows-[9rem] grid-flow-dense grid-cols-2 gap-3 lg:grid-cols-4">
+                        <div className="grid auto-rows-[minmax(11rem,auto)] grid-flow-dense grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                             {visible.map((item) => (
                                 <SortableCard
                                     key={item.id}
