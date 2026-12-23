@@ -45,6 +45,7 @@ export function AppNavbar() {
                         variant="ghost"
                         size="icon"
                         aria-label="Ajustes"
+                        nativeButton={false}
                         render={<Link href="/settings" />}
                     >
                         <Settings className="size-5" />
