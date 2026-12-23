@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { Check } from "lucide-react";
 import { saveWeights } from "@/app/actions/settings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
+import { cn } from "@/lib/utils";
 import { DEFAULT_WEIGHTS, type Weights } from "@/lib/scoring/weights";
 
 const FIELDS = [
@@ -17,37 +19,46 @@ const FIELDS = [
     { key: "age", label: "Antigüedad", hint: "Empuja ideas que llevan tiempo esperando." },
 ] as const;
 
+function formatWeight(n: number) {
+    return n > 0 ? `+${n}` : String(n);
+}
+
 export function WeightsForm({ initial }: { initial: Weights }) {
     const [w, setW] = useState<Weights>(initial);
-    const [msg, setMsg] = useState<string | null>(null);
+    const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
     const [pending, start] = useTransition();
+
+    // El mensaje desaparece solo
+    useEffect(() => {
+        if (!msg) return;
+        const t = setTimeout(() => setMsg(null), 2500);
+        return () => clearTimeout(t);
+    }, [msg]);
 
     function save(next: Weights) {
         start(async () => {
             const res = await saveWeights(next);
-            setMsg(res.ok ? "Guardado" : res.error);
+            setMsg(res.ok ? { ok: true, text: "Guardado" } : { ok: false, text: res.error });
         });
     }
 
     return (
-        <div className="space-y-6">
-            <div className="space-y-5">
+        <div className={cn("space-y-6", pending && "opacity-70")}>
+            <div className="divide-y">
                 {FIELDS.map((f) => (
-                    <div key={f.key} className="space-y-1">
-                        <div className="flex items-baseline justify-between">
+                    <div key={f.key} className="space-y-2.5 py-4 first:pt-0">
+                        <div className="flex items-baseline justify-between gap-3">
                             <Label htmlFor={f.key}>{f.label}</Label>
-                            <span className="text-sm tabular-nums text-muted-foreground">{w[f.key]}</span>
+                            <span
+                                className={cn(
+                                    "min-w-10 rounded-md bg-muted px-2 py-0.5 text-center text-xs font-medium tabular-nums",
+                                    w[f.key] === 0 && "text-muted-foreground",
+                                )}
+                            >
+                                {formatWeight(w[f.key])}
+                            </span>
                         </div>
-                        {/* <input
-                            id={f.key}
-                            type="range"
-                            min={-10}
-                            max={10}
-                            step={0.5}
-                            value={w[f.key]}
-                            onChange={(e) => setW({ ...w, [f.key]: Number(e.target.value) })}
-                            className="w-full"
-                        /> */}
+
                         <Slider
                             id={f.key}
                             value={w[f.key]}
@@ -56,11 +67,12 @@ export function WeightsForm({ initial }: { initial: Weights }) {
                             max={10}
                             step={0.5}
                         />
+
                         <p className="text-xs text-muted-foreground">{f.hint}</p>
                     </div>
                 ))}
 
-                <div className="space-y-1">
+                <div className="space-y-2 pt-4">
                     <Label htmlFor="ageCapDays">Días hasta el tope de antigüedad</Label>
                     <Input
                         id="ageCapDays"
@@ -77,10 +89,9 @@ export function WeightsForm({ initial }: { initial: Weights }) {
                 </div>
             </div>
 
-            <div className="flex items-center gap-3">
-                <Button disabled={pending} onClick={() => save(w)}>Guardar</Button>
+            <div className="flex items-center justify-between gap-3 border-t pt-4">
                 <Button
-                    variant="outline"
+                    variant="ghost"
                     disabled={pending}
                     onClick={() => {
                         setW(DEFAULT_WEIGHTS);
@@ -89,7 +100,23 @@ export function WeightsForm({ initial }: { initial: Weights }) {
                 >
                     Restablecer
                 </Button>
-                {msg && <span className="text-sm text-muted-foreground">{msg}</span>}
+
+                <div className="flex items-center gap-3">
+                    {msg && (
+                        <span
+                            className={cn(
+                                "flex items-center gap-1 text-sm",
+                                msg.ok ? "text-muted-foreground" : "text-destructive",
+                            )}
+                        >
+                            {msg.ok && <Check className="size-3.5" />}
+                            {msg.text}
+                        </span>
+                    )}
+                    <Button disabled={pending} onClick={() => save(w)}>
+                        {pending ? "Guardando…" : "Guardar"}
+                    </Button>
+                </div>
             </div>
         </div>
     );

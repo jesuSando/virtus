@@ -1,8 +1,8 @@
-
 "use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Settings } from "lucide-react";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -11,10 +11,10 @@ import {
     BreadcrumbPage,
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
+import { Button } from "@/components/ui/button";
 
 const ROUTES: Record<string, string> = {
     "/": "Mi tablero",
-    "/recover": "Olvidados",
     "/stats": "Estadísticas",
     "/settings": "Ajustes",
 };
@@ -24,25 +24,33 @@ export function AppNavbar() {
     const currentPage = ROUTES[pathname] ?? "Virtus";
 
     return (
-        <header className="sticky top-0 z-50 flex h-16 w-full shrink-0 items-center justify-between border-b border-border bg-[#ececec] px-6">
+        <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+            <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 md:px-8">
+                <Breadcrumb>
+                    <BreadcrumbList>
+                        <BreadcrumbItem>
+                            <BreadcrumbLink render={<Link href="/" />}>Virtus</BreadcrumbLink>
+                        </BreadcrumbItem>
 
-            <Breadcrumb>
-                <BreadcrumbList>
-                    <BreadcrumbItem>
-                        <BreadcrumbLink render={<Link href="/" />}>
-                            Virtus
-                        </BreadcrumbLink>
-                    </BreadcrumbItem>
+                        <BreadcrumbSeparator />
 
-                    <BreadcrumbSeparator />
+                        <BreadcrumbItem>
+                            <BreadcrumbPage>{currentPage}</BreadcrumbPage>
+                        </BreadcrumbItem>
+                    </BreadcrumbList>
+                </Breadcrumb>
 
-                    <BreadcrumbItem>
-                        <BreadcrumbPage>
-                            {currentPage}
-                        </BreadcrumbPage>
-                    </BreadcrumbItem>
-                </BreadcrumbList>
-            </Breadcrumb>
+                {pathname !== "/settings" && (
+                    <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label="Ajustes"
+                        render={<Link href="/settings" />}
+                    >
+                        <Settings className="size-5" />
+                    </Button>
+                )}
+            </div>
         </header>
     );
 }
