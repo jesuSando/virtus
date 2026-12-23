@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Settings } from "lucide-react";
+import { Settings, LogOut } from "lucide-react";
+import { logout } from "@/app/actions/auth";
 import {
     Breadcrumb,
     BreadcrumbItem,
@@ -15,6 +16,7 @@ import { Button } from "@/components/ui/button";
 
 const ROUTES: Record<string, string> = {
     "/": "Mi tablero",
+    "/recover": "Olvidados",
     "/stats": "Estadísticas",
     "/settings": "Ajustes",
 };
@@ -29,7 +31,9 @@ export function AppNavbar() {
                 <Breadcrumb>
                     <BreadcrumbList>
                         <BreadcrumbItem>
-                            <BreadcrumbLink render={<Link href="/" />}>Virtus</BreadcrumbLink>
+                            <BreadcrumbLink render={<Link href="/" />}>
+                                Virtus
+                            </BreadcrumbLink>
                         </BreadcrumbItem>
 
                         <BreadcrumbSeparator />
@@ -40,17 +44,31 @@ export function AppNavbar() {
                     </BreadcrumbList>
                 </Breadcrumb>
 
-                {pathname !== "/settings" && (
-                    <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label="Ajustes"
-                        nativeButton={false}
-                        render={<Link href="/settings" />}
-                    >
-                        <Settings className="size-5" />
-                    </Button>
-                )}
+                <div className="flex items-center gap-1">
+                    {pathname !== "/settings" && (
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            aria-label="Ajustes"
+                            nativeButton={false}
+                            render={<Link href="/settings" />}
+                        >
+                            <Settings className="size-5" />
+                        </Button>
+                    )}
+
+                    <form action={logout}>
+                        <Button
+                            variant="ghost"
+                            size="icon"
+                            type="submit"
+                            aria-label="Cerrar sesión"
+                            className="text-muted-foreground hover:text-destructive"
+                        >
+                            <LogOut className="size-5" />
+                        </Button>
+                    </form>
+                </div>
             </div>
         </header>
     );
