@@ -1,62 +1,110 @@
+
 "use client";
 
 import { useTransition } from "react";
-import { convertToProject, deleteItem, updateItem } from "@/app/actions/items";
+import {
+    ArrowRight,
+    Clock3,
+    FolderKanban,
+    Trash2,
+} from "lucide-react";
+
+import {
+    convertToProject,
+    deleteItem,
+    updateItem,
+} from "@/app/actions/items";
+
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+
 import { STATUS_LABELS, type ItemView } from "@/lib/items/types";
-
-// export type ItemView = {
-//     id: string;
-//     title: string;
-//     kind: string;
-//     status: string;
-//     score: number;
-//     overBudget: boolean;
-// };
-
-// const STATUS_LABELS: Record<string, string> = {
-//     idea: "Idea",
-//     pending: "Pendiente",
-//     active: "Activo",
-//     paused: "Pausado",
-//     completed: "Completado",
-// };
 
 export function ItemRow({ item }: { item: ItemView }) {
     const [pending, start] = useTransition();
 
     return (
         <li
-            className={`flex flex-wrap items-center gap-2 rounded-lg border p-3 ${pending ? "opacity-60" : ""}`}
+            className={`flex flex-wrap items-center gap-2 rounded-lg border p-3 transition-opacity ${pending ? "opacity-60 pointer-events-none" : ""
+                }`}
         >
-            <Badge variant="secondary" className="tabular-nums">{item.score.toFixed(1)}</Badge>
-            <span className="min-w-0 flex-1 truncate font-medium">{item.title}</span>
+            <Badge variant="secondary" className="tabular-nums">
+                {item.score.toFixed(1)}
+            </Badge>
 
-            {item.kind === "project" && <Badge>Proyecto</Badge>}
-            {item.overBudget && (
-                <Badge variant="outline" title="El tiempo estimado supera el máximo que quieres invertir">
-                    ⏱ supera tu máximo
+            <span className="min-w-0 flex-1 truncate font-medium">
+                {item.title}
+            </span>
+
+            {item.kind === "project" && (
+                <Badge variant="outline" className="gap-1">
+                    <FolderKanban className="size-3" />
+                    Proyecto
                 </Badge>
             )}
 
-            <select
+            {item.overBudget && (
+                <Badge
+                    variant="outline"
+                    title="El tiempo estimado supera el máximo que quieres invertir"
+                    className="gap-1 text-amber-600 border-amber-500/30"
+                >
+                    <Clock3 className="size-3" />
+                    Supera tu máximo
+                </Badge>
+            )}
+
+            <Select
                 value={item.status}
-                onChange={(e) => start(() => void updateItem(item.id, { status: e.target.value }))}
-                className="h-8 rounded-md border border-input bg-background px-2 text-sm"
+                onValueChange={(value) =>
+                    start(() => void updateItem(item.id, { status: value }))
+                }
             >
-                {Object.entries(STATUS_LABELS).map(([value, label]) => (
-                    <option key={value} value={value}>{label}</option>
-                ))}
-            </select>
+                <SelectTrigger className="h-8 w-[125px] text-xs">
+                    <SelectValue>
+                        {STATUS_LABELS[item.status] ?? item.status}
+                    </SelectValue>
+                </SelectTrigger>
+
+                <SelectContent>
+                    {Object.entries(STATUS_LABELS).map(([value, label]) => (
+                        <SelectItem key={value} value={value}>
+                            {label}
+                        </SelectItem>
+                    ))}
+                </SelectContent>
+            </Select>
 
             {item.kind === "idea" && (
-                <Button size="sm" variant="outline" onClick={() => start(() => void convertToProject(item.id))}>
-                    → Proyecto
+                <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 gap-1.5"
+                    onClick={() =>
+                        start(() => void convertToProject(item.id))
+                    }
+                >
+                    <ArrowRight className="size-3.5" />
+                    Proyecto
                 </Button>
             )}
-            <Button size="sm" variant="ghost" onClick={() => start(() => void deleteItem(item.id))}>
-                Borrar
+
+            <Button
+                size="icon"
+                variant="ghost"
+                className="size-8 text-muted-foreground hover:text-destructive"
+                title="Borrar"
+                aria-label="Borrar elemento"
+                onClick={() => start(() => void deleteItem(item.id))}
+            >
+                <Trash2 className="size-4" />
             </Button>
         </li>
     );

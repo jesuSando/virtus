@@ -13,8 +13,14 @@ type WorkspaceTabsProps = {
     completedContent: React.ReactNode;
 };
 
+const TABS = [
+    { value: "active", label: "Tablero", icon: LayoutDashboard },
+    { value: "forgotten", label: "Olvidados", icon: Archive },
+    { value: "completed", label: "Completados", icon: CheckCircle2 },
+] as const;
+
 const triggerClass =
-    "rounded-t-xl rounded-b-none border border-transparent px-6 py-3 " +
+    "flex-none rounded-t-xl rounded-b-none border border-transparent px-3 py-3 sm:px-6 " +
     "data-[state=active]:border-border data-[state=active]:border-b-background data-[state=active]:bg-background data-[state=active]:shadow-none " +
     "data-[active]:border-border data-[active]:border-b-background data-[active]:bg-background data-[active]:shadow-none";
 
@@ -31,21 +37,34 @@ export function WorkspaceTabs({
             onValueChange={(v) => setTab(v as TabValue)}
             className="w-full gap-0"
         >
-            <TabsList className="h-auto w-full justify-start gap-2 rounded-none bg-transparent p-0">
-                <TabsTrigger value="active" className={triggerClass}>
-                    <LayoutDashboard className="mr-2 size-4" />
-                    Tablero
-                </TabsTrigger>
+            <TabsList className="h-auto w-full justify-start gap-1 rounded-none bg-transparent p-0 sm:gap-2">
+                {TABS.map(({ value, label, icon: Icon }) => {
+                    const isActive = tab === value;
 
-                <TabsTrigger value="forgotten" className={triggerClass}>
-                    <Archive className="mr-2 size-4" />
-                    Olvidados
-                </TabsTrigger>
+                    return (
+                        <TabsTrigger
+                            key={value}
+                            value={value}
+                            aria-label={label}
+                            className={triggerClass}
+                        >
+                            <Icon className="size-4 shrink-0" />
 
-                <TabsTrigger value="completed" className={triggerClass}>
-                    <CheckCircle2 className="mr-2 size-4" />
-                    Completados
-                </TabsTrigger>
+                            {/* En móvil el texto solo aparece en la tab activa; desde sm: siempre */}
+                            <span
+                                className={cn(
+                                    "overflow-hidden whitespace-nowrap transition-all duration-200",
+                                    isActive
+                                        ? "ml-2 max-w-32 opacity-100"
+                                        : "ml-0 max-w-0 opacity-0",
+                                    "sm:ml-2 sm:max-w-none sm:opacity-100",
+                                )}
+                            >
+                                {label}
+                            </span>
+                        </TabsTrigger>
+                    );
+                })}
             </TabsList>
 
             <div
