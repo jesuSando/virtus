@@ -14,7 +14,7 @@ export default function Home() {
       <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-1">
           <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Mi espacio</h1>
-          <Suspense fallback={<p className="text-sm text-muted-foreground">&nbsp;</p>}>
+          <Suspense fallback={<div className="h-8 w-72 animate-pulse rounded-full bg-muted/60" />}>
             <BoardStats />
           </Suspense>
         </div>

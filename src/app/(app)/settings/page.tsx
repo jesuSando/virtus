@@ -7,6 +7,7 @@ import { getCategories } from "@/lib/items/queries";
 import { parseWeights } from "@/lib/scoring/weights";
 import { WeightsForm } from "@/components/weights-form";
 import { CategoriesManager } from "@/components/categories-manager";
+import { PageBackButton } from "@/components/page-back-button";
 
 async function WeightsLoader() {
     await connection();
@@ -50,11 +51,17 @@ function SettingsCard({
 export default function SettingsPage() {
     return (
         <main className="mx-auto w-full max-w-7xl space-y-8 p-4 md:p-8">
-            <header className="space-y-1">
-                <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">Ajustes</h1>
-                <p className="text-sm text-muted-foreground">
-                    Personaliza cómo se prioriza y organiza tu espacio.
-                </p>
+            <header className="flex items-center gap-3">
+                <PageBackButton />
+
+                <div className="space-y-1">
+                    <h1 className="text-2xl font-semibold tracking-tight md:text-3xl">
+                        Ajustes
+                    </h1>
+                    <p className="text-sm text-muted-foreground">
+                        Personaliza cómo se prioriza y organiza tu espacio.
+                    </p>
+                </div>
             </header>
 
             <div className="grid items-start gap-6 lg:grid-cols-2">
