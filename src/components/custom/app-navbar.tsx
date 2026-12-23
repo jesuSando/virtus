@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
 import "./app-navbar.css";
+import Image from "next/image";
 
 const ROUTES: Record<string, string> = {
     "/": "Mi tablero",
@@ -38,7 +39,15 @@ export function AppNavbar() {
                                 render={<Link href="/" />}
                                 className="font-semibold tracking-tight text-white/90 hover:text-white"
                             >
-                                virtus
+                                <Image
+                                    src="/logo-virtus.svg"
+                                    alt="Virtus"
+                                    width={96}
+                                    height={28}
+                                    priority
+                                    unoptimized
+                                    className="h-6 w-auto"
+                                />
                             </BreadcrumbLink>
                         </BreadcrumbItem>
 
