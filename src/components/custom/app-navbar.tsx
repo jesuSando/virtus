@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -13,6 +14,7 @@ import {
     BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { Button } from "@/components/ui/button";
+import "./app-navbar.css";
 
 const ROUTES: Record<string, string> = {
     "/": "Mi tablero",
@@ -26,20 +28,26 @@ export function AppNavbar() {
     const currentPage = ROUTES[pathname] ?? "Virtus";
 
     return (
-        <header className="sticky top-0 z-50 w-full border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-            <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between px-4 md:px-8">
+        <header className="app-navbar sticky top-0 z-50 w-full border-b">
+            <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between px-4 md:px-8">
+
                 <Breadcrumb>
-                    <BreadcrumbList>
+                    <BreadcrumbList className="gap-2">
                         <BreadcrumbItem>
-                            <BreadcrumbLink render={<Link href="/" />}>
-                                Virtus
+                            <BreadcrumbLink
+                                render={<Link href="/" />}
+                                className="font-semibold tracking-tight text-white/90 hover:text-white"
+                            >
+                                virtus
                             </BreadcrumbLink>
                         </BreadcrumbItem>
 
-                        <BreadcrumbSeparator />
+                        <BreadcrumbSeparator className="text-white/30" />
 
                         <BreadcrumbItem>
-                            <BreadcrumbPage>{currentPage}</BreadcrumbPage>
+                            <BreadcrumbPage className="font-medium text-blue-200">
+                                {currentPage}
+                            </BreadcrumbPage>
                         </BreadcrumbItem>
                     </BreadcrumbList>
                 </Breadcrumb>
@@ -52,6 +60,7 @@ export function AppNavbar() {
                             aria-label="Ajustes"
                             nativeButton={false}
                             render={<Link href="/settings" />}
+                            className="text-slate-300 hover:bg-white/10 hover:text-white"
                         >
                             <Settings className="size-5" />
                         </Button>
@@ -63,7 +72,7 @@ export function AppNavbar() {
                             size="icon"
                             type="submit"
                             aria-label="Cerrar sesión"
-                            className="text-muted-foreground hover:text-destructive"
+                            className="text-slate-300 hover:bg-white/10 hover:text-red-300"
                         >
                             <LogOut className="size-5" />
                         </Button>

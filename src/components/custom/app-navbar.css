@@ -1,0 +1,35 @@
+.app-navbar {
+    background: linear-gradient(110deg,
+            #0b1429 0%,
+            #111c36 25%,
+            #172747 45%,
+            #111b35 65%,
+            #171632 85%,
+            #0b1429 100%);
+
+    background-size: 250% 100%;
+    animation: navbar-gradient 24s ease-in-out infinite;
+
+    border-color: rgb(255 255 255 / 8%);
+}
+
+@keyframes navbar-gradient {
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .app-navbar {
+        animation: none;
+        background-position: 50% 50%;
+    }
+}

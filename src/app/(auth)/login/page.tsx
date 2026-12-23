@@ -9,6 +9,7 @@ import { FloatingInput } from "@/components/custom/floating-input";
 import { NoteCard, type Note } from "@/components/custom/note-card";
 import GridMotion from "@/components/GridMotion";
 import { cn } from "@/lib/utils";
+import Image from "next/image";
 
 const NOTES: Note[] = [
     { title: "Aprender Rust", tag: "Aprendizaje", tone: "card", progress: 15 },
@@ -33,34 +34,32 @@ export default function LoginPage() {
     return (
         <main className="min-h-screen bg-background lg:grid lg:grid-cols-2">
 
-            {/* Panel visual */}
             <section className="relative hidden min-h-screen overflow-hidden bg-slate-950 lg:flex lg:flex-col lg:justify-between">
 
-                {/* Fondo animado */}
                 <div aria-hidden className="pointer-events-none absolute inset-0 opacity-55">
                     <GridMotion items={ITEMS} />
                 </div>
 
-                {/* Capa para controlar contraste */}
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-blue-950/50 via-slate-950/30 to-indigo-950/70" />
 
-                {/* Contenido */}
                 <div className="relative z-10 flex flex-1 flex-col justify-between p-10 xl:p-14">
 
                     <div className="flex items-center gap-3">
-                        <span className="flex size-10 items-center justify-center rounded-xl border border-white/10 bg-white/5">
-                            <LayoutDashboard className="size-5 text-blue-300" />
-                        </span>
-
-                        <span className="text-xl font-semibold tracking-tight text-white">
-                            virtus<span className="text-blue-400">.</span>
-                        </span>
+                            <Image
+                                src="/logo-virtus.svg"
+                                alt="VIRTUS"
+                                width={160}
+                                height={60}
+                                priority
+                                unoptimized
+                                className="h-10 w-auto object-contain"
+                            />
                     </div>
 
                     <div className="max-w-lg space-y-5">
                         <div className="space-y-3">
                             <span className="text-xs font-medium uppercase tracking-[0.2em] text-blue-300">
-                                Tu espacio personal
+                                Workspace
                             </span>
 
                             <h2 className="text-4xl font-semibold leading-tight tracking-tight text-white xl:text-5xl">
@@ -88,7 +87,7 @@ export default function LoginPage() {
             </section>
 
             {/* Panel de acceso */}
-            <section className="flex min-h-screen flex-col items-center justify-center px-6 py-12">
+            <section className="flex min-h-screen flex-col items-center justify-center px-6 py-12 bg-gradient-to-b from-transparent to-sky-100">
 
                 <div className="w-full max-w-sm space-y-8">
 
